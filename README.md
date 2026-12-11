@@ -113,6 +113,20 @@ GraphQL API running on Cloudflare Workers with D1 database. Handles mutations at
 | `createSubscriber`     | Newsletter signup   | `src/components/home/Subscription/index.tsx`                                              |
 | `createSubmissionLink` | Submit article link | `src/components/home/Header/SubmitForm.tsx`, `src/components/shared/SubmitForm/index.tsx` |
 
+### Newsletter Subscribers
+
+`createSubscriber` saves the sign-up to the D1 `Subscriber` table and then, in the background (`ctx.waitUntil`), upserts the email into the Mailchimp list the newsletter is sent to (`packages/api/src/services/mailchimp.ts`). New members are added as `pending`, so Mailchimp sends a confirmation email (double opt-in); existing members keep their status. If the Mailchimp call fails, the error is logged and the sign-up still succeeds. Without `MAILCHIMP_API_KEY` (local dev, e2e) nothing is sent to Mailchimp.
+
+To copy subscribers already in D1 to Mailchimp (one-off backfill, safe to re-run):
+
+```bash
+cd packages/api
+bun run scripts/backfill-mailchimp-subscribers.ts --remote --dry-run  # list what would be sent
+MAILCHIMP_API_KEY=... bun run scripts/backfill-mailchimp-subscribers.ts --remote
+```
+
+Use `--local` or `--staging` to read another D1 database. `MAILCHIMP_SERVER_PREFIX` defaults to `us13`.
+
 ## CI/CD
 
 GitHub Actions runs lint, typecheck, and tests on every PR. On merge to `main`, all packages deploy to Cloudflare.
