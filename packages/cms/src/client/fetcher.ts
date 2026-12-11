@@ -26,12 +26,19 @@ function normalizePossiblyUnauthedGraphQLError(err: unknown): unknown {
   return err;
 }
 
+/**
+ * GraphQL document as emitted by graphql-codegen (`TypedDocumentString`,
+ * a `String` subclass) or a plain string.
+ */
+type GraphQLDocument = string | { toString(): string };
+
 // React Query handles retries (3 attempts with exponential backoff by default)
 export function fetcher<TData, TVariables extends Record<string, unknown>>(
-  query: string,
+  document: GraphQLDocument,
   variables?: TVariables,
   _headers?: RequestInit["headers"],
 ): () => Promise<TData> {
+  const query = document.toString();
   // Extract operation name for debugging
   const opMatch = query.match(/(?:query|mutation)\s+(\w+)/);
   const opName = opMatch?.[1] ?? "unknown";
@@ -76,9 +83,10 @@ async function withRetry<T>(
 }
 
 export async function serverFetch<TData>(
-  query: string,
+  document: GraphQLDocument,
   variables?: Record<string, unknown>,
 ): Promise<TData> {
+  const query = document.toString();
   try {
     return await withRetry(() => serverClient.request<TData>(query, variables));
   } catch (error) {

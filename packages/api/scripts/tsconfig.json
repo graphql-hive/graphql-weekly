@@ -1,0 +1,9 @@
+{
+  // Scripts run under Bun, not in the Workers runtime.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "types": ["bun"]
+  },
+  "include": ["*.ts"]
+}

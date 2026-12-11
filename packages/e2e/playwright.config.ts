@@ -42,13 +42,15 @@ export default defineConfig({
       url: `${API_URL}/health`,
     },
     {
-      command: "cd ../cms && bun run dev",
+      // --ignore-lock keeps astro dev in the foreground; Astro 7 backgrounds itself
+      // when it detects an AI agent, which Playwright reads as "exited early".
+      command: "cd ../cms && bun run dev --ignore-lock",
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
       url: CMS_URL,
     },
     {
-      command: "cd ../web && bun run dev",
+      command: "cd ../web && bun run dev --ignore-lock",
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
       url: WEB_URL,

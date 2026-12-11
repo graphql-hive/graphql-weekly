@@ -10,7 +10,7 @@ interface AppProps {
   command: "compare" | "screenshot-production" | "update-baseline";
 }
 
-// eslint-disable-next-line import/no-default-export -- CLI entry point
+// eslint-disable-next-line import-x/no-default-export -- CLI entry point
 export default function App({ command }: AppProps) {
   const [phase, setPhase] = useState<string>("");
   const [current, setCurrent] = useState(0);

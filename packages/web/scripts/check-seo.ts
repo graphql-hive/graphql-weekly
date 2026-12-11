@@ -11,7 +11,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const SITE = "https://www.graphqlweekly.com";
-const DIST = fileURLToPath(new URL("../dist", import.meta.url));
+const DIST = fileURLToPath(new URL("../dist/client", import.meta.url));
 
 const errors: string[] = [];
 

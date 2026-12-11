@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "staticDistDir": "./packages/web/dist",
+      "staticDistDir": "./packages/web/dist/client",
       "url": [
         "http://localhost/",
         "http://localhost/issues/429/",

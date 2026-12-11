@@ -64,5 +64,5 @@ export function Code({
   );
 }
 
-// eslint-disable-next-line import/no-default-export -- re-exported via index.ts
+// eslint-disable-next-line import-x/no-default-export -- re-exported via index.ts
 export default Code;

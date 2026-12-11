@@ -25,8 +25,8 @@ const baseClasses =
   "border box-border outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 uppercase leading-none disabled:opacity-30 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5";
 
 interface ButtonBaseProps {
-  className?: string;
-  disabled?: boolean;
+  className?: string | undefined;
+  disabled?: boolean | undefined;
   size?: ButtonSize;
   square?: boolean;
   variant?: ButtonVariant;
@@ -55,9 +55,7 @@ interface ButtonNonInteractiveProps
 }
 
 export type ButtonProps =
-  | ButtonElementProps
-  | ButtonLinkProps
-  | ButtonNonInteractiveProps;
+  ButtonElementProps | ButtonLinkProps | ButtonNonInteractiveProps;
 
 export function Button(props: ButtonProps) {
   const className = cn(

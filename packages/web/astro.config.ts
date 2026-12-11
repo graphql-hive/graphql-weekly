@@ -22,11 +22,8 @@ let issueDates: Promise<Map<string, string | undefined>> | undefined;
 
 export default defineConfig({
   adapter: cloudflare({
+    configPath: "./wrangler.jsonc",
     imageService: "compile",
-    platformProxy: {
-      configPath: "./wrangler.jsonc",
-      enabled: true,
-    },
   }),
   integrations: [
     react(),
@@ -41,6 +38,9 @@ export default defineConfig({
     }),
   ],
   server: { port: 2015 },
+  // We don't use Astro sessions. Without this, @astrojs/cloudflare adds a
+  // SESSION KV binding that Wrangler would auto-provision on deploy.
+  session: false,
   site: "https://www.graphqlweekly.com",
   vite: {
     plugins: [tailwindcss() as PluginOption],
