@@ -1,0 +1,26 @@
+{
+  "ci": {
+    "collect": {
+      "staticDistDir": "./packages/web/dist",
+      "url": [
+        "http://localhost/",
+        "http://localhost/issues/429/",
+        "http://localhost/topic/Articles/"
+      ],
+      "numberOfRuns": 1
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["warn", { "minScore": 0.9 }],
+        "categories:accessibility": ["warn", { "minScore": 0.9 }],
+        "categories:seo": ["warn", { "minScore": 0.95 }],
+        "categories:best-practices": ["warn", { "minScore": 0.9 }],
+        "resource-summary:document:size": [
+          "warn",
+          { "maxNumericValue": 300000 }
+        ],
+        "resource-summary:script:size": ["warn", { "maxNumericValue": 400000 }]
+      }
+    }
+  }
+}

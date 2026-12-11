@@ -15,6 +15,8 @@ interface Props {
   type?: "website" | "article";
   publishedTime?: string;
   jsonLd?: unknown;
+  /** Path of this page's Markdown version, e.g. "/issues/429.md". */
+  markdownPath?: string;
 }
 
 const defaults = {
@@ -31,6 +33,7 @@ const {
   type = "website",
   publishedTime,
   jsonLd,
+  markdownPath,
 } = Astro.props;
 
 const canonical = absoluteUrl(canonicalPath);
@@ -75,6 +78,11 @@ import "../index.css";
     }
 
     <link rel="canonical" href={canonical} />
+    {
+      markdownPath && (
+        <link rel="alternate" type="text/markdown" href={markdownPath} />
+      )
+    }
     <link
       rel="alternate"
       type="application/rss+xml"

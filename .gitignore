@@ -13,3 +13,4 @@ test-results
 data-dump/
 .dev.vars
 *.tsbuildinfo
+.indexnow-live-sitemap.xml
