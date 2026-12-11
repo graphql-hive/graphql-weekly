@@ -7,10 +7,13 @@ import { Twitter } from "../../vectors/Twitter";
 import { Subscription } from "../Subscription";
 
 type Props = {
+  /** Render the tagline as the page's <h1>. Only the homepage does this; other pages have their own h1. */
+  isTaglineHeading?: boolean;
   submitModalClickHandler: () => void;
 };
 
 export const Header = (props: Props) => {
+  const Tagline = props.isTaglineHeading ? "h1" : "p";
   return (
     <>
       <style>{`
@@ -37,11 +40,11 @@ export const Header = (props: Props) => {
         />
 
         <Container>
-          <h1 className="m-0 mx-auto max-w-[667px] font-normal text-2xl leading-[1.33] md:text-[44px] md:leading-[1.1] text-center text-white px-[17px] md:px-0 [&_strong]:font-medium">
+          <Tagline className="m-0 mx-auto max-w-[667px] font-normal text-2xl leading-[1.33] md:text-[44px] md:leading-[1.1] text-center text-white px-[17px] md:px-0 [&_strong]:font-medium">
             A weekly newsletter of the best <strong>news</strong>,{" "}
             <strong>articles</strong> and <strong>projects</strong> about
             GraphQL
-          </h1>
+          </Tagline>
 
           <div
             className="shrink-0 h-(--height-mobile) md:h-(--height-desktop)"

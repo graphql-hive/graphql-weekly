@@ -1,25 +1,39 @@
 ---
+import {
+  absoluteUrl,
+  DEFAULT_IMAGE,
+  serializeJsonLd,
+  SITE_NAME,
+} from "../lib/seo";
+
 interface Props {
   title?: string;
   description?: string;
   image?: string;
-  url?: string;
+  /** Path of the canonical URL, e.g. "/issues/429/". Defaults to the current path. */
+  canonicalPath?: string;
+  type?: "website" | "article";
+  publishedTime?: string;
+  jsonLd?: unknown;
 }
 
 const defaults = {
-  title: "GraphQL Weekly - Newsletter about GraphQL, Apollo and more",
+  title: "GraphQL Weekly – The best GraphQL news, articles and projects",
   description:
     "A weekly newsletter of the best news, articles and projects about GraphQL",
-  image: "https://www.graphqlweekly.com/og-image.png",
-  url: "https://www.graphqlweekly.com",
 };
 
 const {
   title = defaults.title,
   description = defaults.description,
-  image = defaults.image,
-  url = defaults.url,
+  image = DEFAULT_IMAGE,
+  canonicalPath = Astro.url.pathname,
+  type = "website",
+  publishedTime,
+  jsonLd,
 } = Astro.props;
+
+const canonical = absoluteUrl(canonicalPath);
 
 import "../index.css";
 ---
@@ -46,14 +60,36 @@ import "../index.css";
     <meta name="twitter:description" content={description} />
     <meta name="twitter:site" content="@graphqlweekly" />
     <meta name="twitter:creator" content="@graphqlweekly" />
-    <meta name="twitter:image:src" content={image} />
+    <meta name="twitter:image" content={image} />
 
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={image} />
-    <meta property="og:url" content={url} />
-    <meta property="og:site_name" content="GraphQL Weekly" />
-    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content={type} />
+    {
+      publishedTime && (
+        <meta property="article:published_time" content={publishedTime} />
+      )
+    }
+
+    <link rel="canonical" href={canonical} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={SITE_NAME}
+      href="/rss.xml"
+    />
+    {
+      jsonLd != null && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={serializeJsonLd(jsonLd)}
+        />
+      )
+    }
 
     <meta
       name="google-site-verification"

@@ -4,6 +4,22 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
+import { getAllIssues, getTopicUrlFriendly } from "./src/lib/api";
+
+/** Map of page path -> date of its latest issue, for sitemap <lastmod>. */
+async function getIssueDates(): Promise<Map<string, string | undefined>> {
+  const { allIssues, topicsList } = await getAllIssues();
+  return new Map([
+    ["/", allIssues[0]?.date],
+    ...allIssues.map((issue) => [`/issues/${issue.number}/`, issue.date]),
+    ...Object.entries(topicsList).map(([title, links]) => [
+      `/topic/${getTopicUrlFriendly(title)}/`,
+      links[0]?.issueDate,
+    ]),
+  ] as [string, string | undefined][]);
+}
+let issueDates: Promise<Map<string, string | undefined>> | undefined;
+
 export default defineConfig({
   adapter: cloudflare({
     imageService: "compile",
@@ -12,7 +28,18 @@ export default defineConfig({
       enabled: true,
     },
   }),
-  integrations: [react(), sitemap()],
+  integrations: [
+    react(),
+    sitemap({
+      async serialize(item) {
+        issueDates ??= getIssueDates();
+        const dates = await issueDates;
+        const { pathname } = new URL(item.url);
+        const date = dates.get(pathname);
+        return date ? { ...item, lastmod: date } : item;
+      },
+    }),
+  ],
   server: { port: 2015 },
   site: "https://www.graphqlweekly.com",
   vite: {

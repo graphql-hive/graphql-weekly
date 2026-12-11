@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { getAllIssues, getTopicUrlFriendly } from "../../lib/api";
+import { absoluteUrl, topicDescription, topicJsonLd } from "../../lib/seo";
 import { TopicPage } from "../../components/TopicPage";
 import Footer from "../../components/home/Footer/Footer.astro";
 import { Playground } from "../../components/home/Footer/Playground";
@@ -25,9 +26,15 @@ export async function getStaticPaths() {
 
 const { topicTitle, topicLinks, allIssues, firstIssueNumber, topicsTitles } =
   Astro.props;
+const canonicalPath = `/topic/${getTopicUrlFriendly(topicTitle)}/`;
 ---
 
-<Layout title={`${topicTitle} - GraphQL Weekly`}>
+<Layout
+  title={`${topicTitle} – GraphQL articles and resources | GraphQL Weekly`}
+  description={topicDescription(topicTitle, topicLinks)}
+  canonicalPath={canonicalPath}
+  jsonLd={topicJsonLd(topicTitle, topicLinks, absoluteUrl(canonicalPath))}
+>
   <TopicPage
     client:load
     topicTitle={topicTitle}

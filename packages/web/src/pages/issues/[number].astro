@@ -1,6 +1,12 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { getAllIssues } from "../../lib/api";
+import {
+  absoluteUrl,
+  issueDescription,
+  issueJsonLd,
+  issueTitle,
+} from "../../lib/seo";
 import { IssuePage } from "../../components/IssuePage";
 import Footer from "../../components/home/Footer/Footer.astro";
 import { Playground } from "../../components/home/Footer/Playground";
@@ -16,9 +22,17 @@ export async function getStaticPaths() {
 }
 
 const { issue, allIssues, firstIssueNumber, topicsTitles } = Astro.props;
+const canonicalPath = `/issues/${issue.number}/`;
 ---
 
-<Layout>
+<Layout
+  title={issueTitle(issue)}
+  description={issueDescription(issue)}
+  canonicalPath={canonicalPath}
+  type="article"
+  publishedTime={issue.date}
+  jsonLd={issueJsonLd(issue, absoluteUrl(canonicalPath))}
+>
   <IssuePage
     client:load
     issue={issue}

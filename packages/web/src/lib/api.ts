@@ -33,7 +33,18 @@ export interface AllIssuesData {
   topicsList: Record<string, TopicLinksType[]>;
 }
 
-export async function getAllIssues(): Promise<AllIssuesData> {
+let allIssuesPromise: Promise<AllIssuesData> | undefined;
+
+/** Fetched once per build and shared by every page and endpoint. */
+export function getAllIssues(): Promise<AllIssuesData> {
+  allIssuesPromise ??= fetchAllIssues().catch((error: unknown) => {
+    allIssuesPromise = undefined;
+    throw error;
+  });
+  return allIssuesPromise;
+}
+
+async function fetchAllIssues(): Promise<AllIssuesData> {
   const query = `{
     allIssues {
       id
