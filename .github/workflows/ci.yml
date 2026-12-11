@@ -80,6 +80,10 @@ jobs:
           PUBLIC_API_URL: ${{ github.event_name == 'pull_request' && format('https://{0}-api.graphqlweekly.com/graphql', steps.url.outputs.branch-slug) || '' }}
           PUBLIC_AUTH_URL: ${{ github.event_name == 'pull_request' && 'https://preview-auth.graphqlweekly.com' || '' }}
 
+      - name: Check SEO basics (titles, canonicals, h1, alt text, JSON-LD)
+        run: bun run check:seo
+        working-directory: packages/web
+
       - name: Upload API Preview Version
         id: deploy-api
         working-directory: packages/api
@@ -147,6 +151,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
+      - name: Snapshot live sitemap for IndexNow
+        run: bun scripts/indexnow.ts snapshot
+        working-directory: packages/web
+        if: github.ref == 'refs/heads/main'
+
       - name: Deploy API, CMS, and Web to production
         run: bun turbo deploy --force
         if: github.ref == 'refs/heads/main'
@@ -154,3 +163,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+
+      - name: Submit changed pages to IndexNow
+        run: bun scripts/indexnow.ts submit
+        working-directory: packages/web
+        if: github.ref == 'refs/heads/main'
