@@ -3,12 +3,14 @@ import Layout from "../../layouts/Layout.astro";
 import { getAllIssues, getTopicUrlFriendly } from "../../lib/api";
 import { absoluteUrl, topicDescription, topicJsonLd } from "../../lib/seo";
 import { TopicPage } from "../../components/TopicPage";
+import { TOPIC_PAGE_ISSUE_LIMIT } from "../../components/home/Content/Topic";
 import Footer from "../../components/home/Footer/Footer.astro";
 import { Playground } from "../../components/home/Footer/Playground";
 
 export async function getStaticPaths() {
-  const { allIssues, firstIssueNumber, topicsList } = await getAllIssues();
+  const { allIssues, topicsList } = await getAllIssues();
   const topicsTitles = Object.keys(topicsList);
+  const issueNumbers = allIssues.map((issue) => issue.number);
 
   return topicsTitles
     .map((topicTitle) => ({
@@ -16,16 +18,14 @@ export async function getStaticPaths() {
       props: {
         topicTitle,
         topicLinks: topicsList[topicTitle],
-        allIssues,
-        firstIssueNumber,
+        issueNumbers,
         topicsTitles,
       },
     }))
     .filter(({ params }) => params.slug && params.slug.length > 0);
 }
 
-const { topicTitle, topicLinks, allIssues, firstIssueNumber, topicsTitles } =
-  Astro.props;
+const { topicTitle, topicLinks, issueNumbers, topicsTitles } = Astro.props;
 const canonicalPath = `/topic/${getTopicUrlFriendly(topicTitle)}/`;
 ---
 
@@ -38,13 +38,12 @@ const canonicalPath = `/topic/${getTopicUrlFriendly(topicTitle)}/`;
   <TopicPage
     client:load
     topicTitle={topicTitle}
-    topicLinks={topicLinks}
-    allIssues={allIssues}
-    firstIssueNumber={firstIssueNumber}
+    topicLinks={topicLinks.slice(0, TOPIC_PAGE_ISSUE_LIMIT)}
+    issueNumbers={issueNumbers}
     pathname={Astro.url.pathname}
     topicsTitles={topicsTitles}
   />
   <Footer>
-    <Playground client:only="react" />
+    <Playground client:visible />
   </Footer>
 </Layout>

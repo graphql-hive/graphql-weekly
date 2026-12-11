@@ -1,7 +1,5 @@
 import { Component } from "react";
 
-import type { IssueType } from "../../../types";
-
 import { getTopicUrlFriendly } from "../../../lib/api";
 // Local
 import { Archive } from "../../vectors/Archive";
@@ -13,8 +11,9 @@ import { SideMenu } from "./SideMenu";
 import { Submit } from "./Submit";
 
 type Props = {
-  allIssues: IssueType[];
   currentIssueNumber?: number;
+  /** Published issue numbers, newest first. */
+  issueNumbers: number[];
   pathname: string;
   submitModalClickHandler: () => void;
   topicsTitles: string[];
@@ -79,15 +78,15 @@ export class Sidebar extends Component<Props, State> {
           heading="Recent issues"
           isExpanded={this.state.showAllIssues}
           items={[
-            ...props.allIssues
+            ...props.issueNumbers
               .slice(0, this.state.showAllIssues ? undefined : 11)
-              .map((issue) => {
-                const url = `/issues/${issue.number}`;
+              .map((issueNumber) => {
+                const url = `/issues/${issueNumber}`;
                 return {
                   selected:
-                    issue.number === props.currentIssueNumber ||
+                    issueNumber === props.currentIssueNumber ||
                     isCurrentUrl(props.pathname, url),
-                  text: `Issue ${issue.number}`,
+                  text: `Issue ${issueNumber}`,
                   to: `${url}#content`,
                 };
               }),

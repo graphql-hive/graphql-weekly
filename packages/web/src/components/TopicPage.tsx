@@ -1,6 +1,6 @@
 import { useRef } from "react";
 
-import type { IssueType, TopicLinksType } from "../types";
+import type { TopicLinksType } from "../types";
 
 import { Sidebar } from "./home/Content/Sidebar";
 import { Topic } from "./home/Content/Topic";
@@ -9,8 +9,8 @@ import { Container } from "./shared/Container";
 import { SubmitForm, type SubmitFormHandle } from "./shared/SubmitForm";
 
 interface Props {
-  allIssues: IssueType[];
-  firstIssueNumber: number;
+  /** Published issue numbers, newest first. */
+  issueNumbers: number[];
   pathname: string;
   topicLinks: TopicLinksType[];
   topicsTitles: string[];
@@ -18,7 +18,7 @@ interface Props {
 }
 
 export function TopicPage({
-  allIssues,
+  issueNumbers,
   pathname,
   topicLinks,
   topicsTitles,
@@ -36,7 +36,7 @@ export function TopicPage({
           <h1 className="sr-only">{topicTitle} – GraphQL Weekly</h1>
           <Topic title={topicTitle} topicLinks={topicLinks} />
           <Sidebar
-            allIssues={allIssues}
+            issueNumbers={issueNumbers}
             pathname={pathname}
             submitModalClickHandler={openModal}
             topicsTitles={topicsTitles}

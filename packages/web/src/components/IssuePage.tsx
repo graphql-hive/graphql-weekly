@@ -9,19 +9,20 @@ import { Container } from "./shared/Container";
 import { SubmitForm, type SubmitFormHandle } from "./shared/SubmitForm";
 
 interface Props {
-  allIssues: IssueType[];
   firstIssueNumber: number;
   isHomepage?: boolean;
   issue: IssueType;
+  /** Published issue numbers, newest first. */
+  issueNumbers: number[];
   pathname: string;
   topicsTitles: string[];
 }
 
 export function IssuePage({
-  allIssues,
   firstIssueNumber,
   isHomepage,
   issue,
+  issueNumbers,
   pathname,
   topicsTitles,
 }: Props) {
@@ -41,11 +42,11 @@ export function IssuePage({
             firstIssueNumber={firstIssueNumber}
             isIssueTagHeading={!isHomepage}
             issue={issue}
-            lastIssueNumber={allIssues[0].number}
+            lastIssueNumber={issueNumbers[0]}
           />
           <Sidebar
-            allIssues={allIssues}
             currentIssueNumber={issue.number}
+            issueNumbers={issueNumbers}
             pathname={pathname}
             submitModalClickHandler={openModal}
             topicsTitles={topicsTitles}
