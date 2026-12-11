@@ -11,6 +11,7 @@ import { SubmitForm, type SubmitFormHandle } from "./shared/SubmitForm";
 interface Props {
   allIssues: IssueType[];
   firstIssueNumber: number;
+  isHomepage?: boolean;
   issue: IssueType;
   pathname: string;
   topicsTitles: string[];
@@ -19,6 +20,7 @@ interface Props {
 export function IssuePage({
   allIssues,
   firstIssueNumber,
+  isHomepage,
   issue,
   pathname,
   topicsTitles,
@@ -28,12 +30,16 @@ export function IssuePage({
 
   return (
     <>
-      <Header submitModalClickHandler={openModal} />
+      <Header
+        isTaglineHeading={isHomepage}
+        submitModalClickHandler={openModal}
+      />
 
       <Container>
         <main className="flex" id="main-content">
           <Issue
             firstIssueNumber={firstIssueNumber}
+            isIssueTagHeading={!isHomepage}
             issue={issue}
             lastIssueNumber={allIssues[0].number}
           />

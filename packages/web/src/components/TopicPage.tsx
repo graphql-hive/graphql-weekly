@@ -33,6 +33,7 @@ export function TopicPage({
 
       <Container>
         <main className="flex" id="main-content">
+          <h1 className="sr-only">{topicTitle} – GraphQL Weekly</h1>
           <Topic title={topicTitle} topicLinks={topicLinks} />
           <Sidebar
             allIssues={allIssues}

@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { getAllIssues } from "../lib/api";
+import { websiteJsonLd } from "../lib/seo";
 import { IssuePage } from "../components/IssuePage";
 import Footer from "../components/home/Footer/Footer.astro";
 import { Playground } from "../components/home/Footer/Playground";
@@ -10,9 +11,10 @@ const topicsTitles = Object.keys(topicsList);
 const lastIssue = allIssues[0];
 ---
 
-<Layout>
+<Layout canonicalPath="/" jsonLd={websiteJsonLd()}>
   <IssuePage
     client:load
+    isHomepage
     issue={lastIssue}
     allIssues={allIssues}
     firstIssueNumber={firstIssueNumber}

@@ -12,6 +12,8 @@ interface TopicBoxProps {
     name: string;
   };
   isIssueCard?: boolean;
+  /** Render the issue tag as the page's <h1> (issue pages). */
+  isIssueTagHeading?: boolean;
   issueDate?: string;
   issueNumber?: number;
   topicColor?: string;
@@ -22,15 +24,17 @@ export function TopicBox({
   articles,
   author,
   isIssueCard,
+  isIssueTagHeading,
   issueDate,
   issueNumber,
   topicColor,
   topicTitle,
 }: TopicBoxProps) {
+  const IssueTag = isIssueTagHeading ? "h1" : "div";
   return (
     <>
       {issueNumber && (
-        <div className="text-center">
+        <IssueTag className="text-center">
           <Link
             className="inline-flex relative h-8 mx-auto px-[17px] bg-purple shadow-[0px_4px_10px_rgba(23,43,58,0.25)] rounded-[32px] font-medium leading-8 text-base text-center uppercase text-white"
             to={`/issues/${issueNumber}/#content`}
@@ -42,7 +46,7 @@ export function TopicBox({
               </span>
             )}
           </Link>
-        </div>
+        </IssueTag>
       )}
 
       <div

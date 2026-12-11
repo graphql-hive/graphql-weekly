@@ -7,11 +7,18 @@ import { ContentWrapper } from "./style";
 
 type Props = {
   firstIssueNumber: number;
+  /** The issue tag is the page's <h1> (false on the homepage, where the tagline is). */
+  isIssueTagHeading?: boolean;
   issue: IssueType;
   lastIssueNumber: number;
 };
 
-export const Issue = ({ firstIssueNumber, issue, lastIssueNumber }: Props) => {
+export const Issue = ({
+  firstIssueNumber,
+  isIssueTagHeading,
+  issue,
+  lastIssueNumber,
+}: Props) => {
   const date = new Date(issue.date).toLocaleString("en-US", {
     day: "numeric",
     month: "short",
@@ -19,6 +26,7 @@ export const Issue = ({ firstIssueNumber, issue, lastIssueNumber }: Props) => {
   });
 
   const blueIssueTagProps = {
+    isIssueTagHeading,
     issueDate: `• ${date}`,
     issueNumber: issue.number,
   };
