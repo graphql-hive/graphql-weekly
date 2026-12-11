@@ -33,6 +33,17 @@
       "database_id": "f7a8d65f-a03c-4505-b7bb-5cd48ad7f390",
     },
   ],
+  // Rate limit for the public form mutations (createSubscriber,
+  // createSubmissionLink): 5 requests per minute per client IP and form.
+  // Needs no dashboard setup. namespace_id is an arbitrary integer (as string)
+  // that must be unique within the Cloudflare account.
+  "ratelimits": [
+    {
+      "name": "FORM_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 5, "period": 60 },
+    },
+  ],
   // Preview env for staging auth isolation.
   // OAuth App: "GraphQL Weekly Preview Auth" (hasparus personal, Client ID: Ov23li0sI1qf2Z5UVhfw)
   // Secrets GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET must be set via `wrangler secret put --env preview`
@@ -55,6 +66,14 @@
           "binding": "graphqlweekly",
           "database_name": "graphql-weekly-staging",
           "database_id": "8ec31975-3073-4350-99c5-971a5cda12cf",
+        },
+      ],
+      // Bindings are not inherited by environments.
+      "ratelimits": [
+        {
+          "name": "FORM_RATE_LIMITER",
+          "namespace_id": "1002",
+          "simple": { "limit": 5, "period": 60 },
         },
       ],
     },

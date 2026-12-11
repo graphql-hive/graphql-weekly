@@ -10,11 +10,15 @@ import typeDefs from './schema.graphql'
 
 export interface Env extends AuthEnv {
   E2E_TEST?: string
+  /** Workers Rate Limiting binding for the public form mutations. */
+  FORM_RATE_LIMITER?: RateLimit
   GITHUB_TOKEN?: string
   LOCAL_DEV?: string
   MAILCHIMP_API_KEY?: string
   MAILCHIMP_SERVER_PREFIX?: string
   PREVIEW_API_WORKER_NAME?: string
+  /** Optional Cloudflare Turnstile secret. When unset, Turnstile is skipped. */
+  TURNSTILE_SECRET_KEY?: string
   WORKERS_DEV_SUBDOMAIN?: string
 }
 
