@@ -8,6 +8,7 @@ import type { GraphQLContext, User } from '../worker'
 
 import { GITHUB_REPO_NAME, GITHUB_REPO_OWNER } from '../auth'
 import { createEmailCampaign } from '../services/mailchimp'
+import { isSilentlyDroppedSubmission } from '../spam-protection'
 
 // Extended types with prefetched data for N+1 optimization
 type TopicWithLinks = TopicRow & { _prefetchedLinks?: LinkRow[] }
@@ -248,6 +249,19 @@ export const resolvers: Resolvers = {
       { description, email, name, title, url },
       ctx,
     ) => {
+      if (await isSilentlyDroppedSubmission(ctx, 'createSubmissionLink')) {
+        const at = new Date().toISOString()
+        return {
+          createdAt: at,
+          description,
+          email,
+          id: generateId(),
+          name,
+          title,
+          updatedAt: at,
+          url,
+        }
+      }
       const id = generateId()
       const now = new Date().toISOString()
       await ctx.db
@@ -271,6 +285,9 @@ export const resolvers: Resolvers = {
       return submission ?? null
     },
     createSubscriber: async (_parent, { email, name }, ctx) => {
+      if (await isSilentlyDroppedSubmission(ctx, 'createSubscriber')) {
+        return { email, id: generateId(), name }
+      }
       const id = generateId()
       await ctx.db
         .insertInto('Subscriber')

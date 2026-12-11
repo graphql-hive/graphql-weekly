@@ -5,6 +5,12 @@ import { AlertCircle } from "../../vectors/AlertCircle";
 import { Check } from "../../vectors/Check";
 import { PrimaryButton, SecondaryButton } from "../Buttons/Index";
 import { Input } from "../Input/Input";
+import {
+  formErrorMessage,
+  HoneypotField,
+  spamProtectionExtensions,
+  useTurnstile,
+} from "../SpamProtection";
 import { Textarea } from "../Textarea";
 import "./submit-dialog.css";
 
@@ -23,9 +29,15 @@ export const SubmitForm = forwardRef<SubmitFormHandle>(
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
     const [isDone, setIsDone] = useState(false);
+    // Turnstile needs a visible container, so render it once the dialog opens.
+    const [hasOpened, setHasOpened] = useState(false);
+    const turnstile = useTurnstile(hasOpened);
 
     useImperativeHandle(ref, () => ({
-      showModal: () => dialogRef.current?.showModal(),
+      showModal: () => {
+        dialogRef.current?.showModal();
+        setHasOpened(true);
+      },
     }));
 
     const handleBackdropClick = (e: React.MouseEvent<HTMLDialogElement>) => {
@@ -39,19 +51,23 @@ export const SubmitForm = forwardRef<SubmitFormHandle>(
       setTimeout(() => setMessage(""), 5500);
     };
 
-    const formSubmitted = async (e: React.FormEvent) => {
+    const formSubmitted = async (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
+      const form = e.currentTarget;
 
       if (description && name && email && title && url && !loading) {
         setLoading(true);
 
+        const turnstileToken = await turnstile.getToken();
         const res = await linkSubmission({
           description,
           email,
+          extensions: spamProtectionExtensions(form, turnstileToken),
           name,
           title,
           url,
         });
+        turnstile.reset();
 
         if (res?.data?.createSubmissionLink?.title === title) {
           setIsDone(true);
@@ -63,7 +79,7 @@ export const SubmitForm = forwardRef<SubmitFormHandle>(
           setLoading(false);
         } else {
           setLoading(false);
-          showMessageTemporarily("Error!");
+          showMessageTemporarily(formErrorMessage(res));
         }
       } else {
         showMessageTemporarily("Empty values!");
@@ -135,6 +151,7 @@ export const SubmitForm = forwardRef<SubmitFormHandle>(
               </div>
             )}
 
+            {turnstile.widget}
             {message && (
               <div
                 className="p-[9px_10px] my-[15px] mx-6 md:mx-12 bg-body-bg rounded-sm text-[#424242] text-[15px] flex items-center gap-2"
@@ -164,6 +181,7 @@ export const SubmitForm = forwardRef<SubmitFormHandle>(
                 </SecondaryButton>
               </div>
             )}
+            <HoneypotField />
           </form>
         </div>
       </dialog>
@@ -174,12 +192,14 @@ export const SubmitForm = forwardRef<SubmitFormHandle>(
 const linkSubmission = async ({
   description,
   email,
+  extensions,
   name,
   title,
   url,
 }: {
   description: string;
   email: string;
+  extensions: ReturnType<typeof spamProtectionExtensions>;
   name: string;
   title: string;
   url: string;
@@ -208,6 +228,7 @@ const linkSubmission = async ({
 
   return fetch(MUTATION_ENDPOINT, {
     body: JSON.stringify({
+      extensions,
       operationName: "createSubmissionLink",
       query,
       variables,
