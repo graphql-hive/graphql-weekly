@@ -11,9 +11,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "check:seo": "bun scripts/check-seo.ts",
-    "deploy": "wrangler deploy",
-    "wrangler:dev": "wrangler dev",
-    "localflare": "bunx localflare",
+    "deploy": "cf deploy --prebuilt --no-provision",
+    "preview": "astro preview",
     "format": "prettier src --write",
     "astro": "astro",
     "lint": "eslint .",
@@ -21,7 +20,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "14.4.11",
+    "@astrojs/cloudflare": "15.0.0",
     "@astrojs/react": "7.1.10",
     "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "3.7.8",
@@ -36,7 +35,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/react-syntax-highlighter": "15.5.13",
-    "tailwindcss": "^4.3.5",
-    "wrangler": "4.173.1"
+    "cf": "1.1.0",
+    "tailwindcss": "^4.3.5"
   }
 }
