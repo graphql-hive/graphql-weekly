@@ -36,6 +36,20 @@ type CollaboratorContext = GraphQLContext & {
   user: User & { isCollaborator: true }
 }
 
+/**
+ * Draft (unpublished) issues — and the topics and links inside them — are
+ * visible only to collaborators, i.e. the same users `requireCollaborator`
+ * lets through. Everyone else (anonymous visitors, the public website via
+ * Stellate, logged-in non-collaborators) only ever sees published issues.
+ */
+function canSeeDrafts(ctx: GraphQLContext): boolean {
+  return !!ctx.user?.isCollaborator
+}
+
+function publishedIssueIds(ctx: GraphQLContext) {
+  return ctx.db.selectFrom('Issue').select('id').where('published', '=', 1)
+}
+
 function requireAuth(ctx: GraphQLContext): asserts ctx is AuthenticatedContext {
   if (!ctx.user) {
     throw new GraphQLError('Not authenticated', {
@@ -589,6 +603,7 @@ export const resolvers: Resolvers = {
     allIssues: async (_parent, { limit, skip }, ctx) => {
       // Fetch issues with pagination, prefetch all topics/links to avoid N+1
       let issueQuery = ctx.db.selectFrom('Issue').selectAll()
+      if (!canSeeDrafts(ctx)) issueQuery = issueQuery.where('published', '=', 1)
       if (skip != null) issueQuery = issueQuery.offset(skip)
       issueQuery = issueQuery.limit(limit ?? 1000)
 
@@ -677,6 +692,9 @@ export const resolvers: Resolvers = {
           .where('title', 'is not', null)
           .groupBy('title')
           .orderBy('issue_count', 'desc')
+        if (!canSeeDrafts(ctx)) {
+          titleQuery = titleQuery.where('issueId', 'in', publishedIssueIds(ctx))
+        }
         if (skip != null) titleQuery = titleQuery.offset(skip)
         titleQuery = titleQuery.limit(limit ?? 1000)
 
@@ -697,6 +715,10 @@ export const resolvers: Resolvers = {
         topics = ids.map((id) => byId.get(id)!).filter(Boolean)
       } else {
         let query = ctx.db.selectFrom('Topic').selectAll()
+        if (!canSeeDrafts(ctx)) {
+          // Hides topics of draft issues and orphaned topics (no issue).
+          query = query.where('issueId', 'in', publishedIssueIds(ctx))
+        }
         if (skip != null) query = query.offset(skip)
         query = query.limit(limit ?? 1000)
         topics = await query.execute()
@@ -742,6 +764,7 @@ export const resolvers: Resolvers = {
       } else {
         query = query.where('number', '=', by.number)
       }
+      if (!canSeeDrafts(ctx)) query = query.where('published', '=', 1)
       const issue = await query.executeTakeFirst()
       return issue ?? null
     },
@@ -794,12 +817,12 @@ export const resolvers: Resolvers = {
   Author: {
     createdAt: (parent) => new Date(parent.createdAt),
     issues: async (parent, _args, ctx) => {
-      const issues = await ctx.db
+      let query = ctx.db
         .selectFrom('Issue')
         .selectAll()
         .where('authorId', '=', parent.id)
-        .execute()
-      return issues
+      if (!canSeeDrafts(ctx)) query = query.where('published', '=', 1)
+      return query.execute()
     },
     updatedAt: (parent) => new Date(parent.updatedAt),
   },
@@ -882,11 +905,12 @@ export const resolvers: Resolvers = {
   Topic: {
     issue: async (parent, _args, ctx) => {
       if (!parent.issueId) return null
-      const issue = await ctx.db
+      let query = ctx.db
         .selectFrom('Issue')
         .selectAll()
         .where('id', '=', parent.issueId)
-        .executeTakeFirst()
+      if (!canSeeDrafts(ctx)) query = query.where('published', '=', 1)
+      const issue = await query.executeTakeFirst()
       return issue ?? null
     },
     links: async (parent, _args, ctx): Promise<LinkRow[]> => {

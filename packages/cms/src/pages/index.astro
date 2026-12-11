@@ -7,7 +7,9 @@ import { AllIssuesDocument, type AllIssuesQuery } from '../generated/graphql'
 
 let initialIssues: AllIssuesQuery['allIssues'] = []
 try {
-  const data = await serverFetch<AllIssuesQuery>(AllIssuesDocument)
+  const data = await serverFetch<AllIssuesQuery>(AllIssuesDocument, undefined, {
+    cookie: Astro.request.headers.get('Cookie'),
+  })
   initialIssues = data.allIssues ?? []
 } catch (e) {
   console.error('[index.astro] SSR fetch failed:', e)
