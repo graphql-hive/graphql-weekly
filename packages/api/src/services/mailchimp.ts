@@ -1,6 +1,11 @@
 import { render } from 'react-email'
 
-import { Newsletter, type NewsletterTopic } from '../email'
+import {
+  getCampaignSubject,
+  getPreviewText,
+  Newsletter,
+  type NewsletterTopic,
+} from '../email'
 
 const MAILCHIMP_LIST_ID = 'b07e0b3012'
 
@@ -20,6 +25,8 @@ export async function createEmailCampaign(
   const serverPrefix = config.serverPrefix || 'us13'
   const baseUrl = `https://${serverPrefix}.api.mailchimp.com/3.0`
   const authHeader = `Basic ${btoa(`anystring:${config.apiKey}`)}`
+  const subjectLine = getCampaignSubject(issueNumber, topics)
+  const previewText = getPreviewText(issueNumber, topics)
 
   // Create campaign
   const campaignResponse = await fetch(`${baseUrl}/campaigns`, {
@@ -30,8 +37,9 @@ export async function createEmailCampaign(
       settings: {
         from_name: 'GraphQL Weekly',
         inline_css: true,
+        preview_text: previewText,
         reply_to: 'hello@graphqlweekly.com',
-        subject_line: `GraphQL Weekly - Issue ${issueNumber}`,
+        subject_line: subjectLine,
         title: `GraphQL Weekly - Issue ${issueNumber} (version ${versionCount})`,
       },
       type: 'regular',
@@ -53,7 +61,13 @@ export async function createEmailCampaign(
 
   // Render email HTML
   const emailHtml = await render(
-    Newsletter({ isFoundationEdition, issueDate, issueNumber, topics }),
+    Newsletter({
+      isFoundationEdition,
+      issueDate,
+      issueNumber,
+      previewText,
+      topics,
+    }),
   )
 
   // Set campaign content
