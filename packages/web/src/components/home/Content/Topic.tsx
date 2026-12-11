@@ -11,10 +11,13 @@ type Props = {
   topicLinks: TopicLinksType[];
 };
 
+/** How many of a topic's most recent issues its page shows. */
+export const TOPIC_PAGE_ISSUE_LIMIT = 11;
+
 export const Topic = ({ title, topicLinks }: Props) => {
   return (
     <ContentWrapper>
-      {topicLinks.slice(0, 11).map((topicLinkObject) => {
+      {topicLinks.slice(0, TOPIC_PAGE_ISSUE_LIMIT).map((topicLinkObject) => {
         return (
           <TopicBox
             articles={topicLinkObject.links.map((link) => (

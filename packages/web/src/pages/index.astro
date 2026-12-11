@@ -9,6 +9,7 @@ import { Playground } from "../components/home/Footer/Playground";
 const { allIssues, firstIssueNumber, topicsList } = await getAllIssues();
 const topicsTitles = Object.keys(topicsList);
 const lastIssue = allIssues[0];
+const issueNumbers = allIssues.map((issue) => issue.number);
 ---
 
 <Layout canonicalPath="/" jsonLd={websiteJsonLd()}>
@@ -16,12 +17,12 @@ const lastIssue = allIssues[0];
     client:load
     isHomepage
     issue={lastIssue}
-    allIssues={allIssues}
+    issueNumbers={issueNumbers}
     firstIssueNumber={firstIssueNumber}
     pathname={Astro.url.pathname}
     topicsTitles={topicsTitles}
   />
   <Footer>
-    <Playground client:only="react" />
+    <Playground client:visible />
   </Footer>
 </Layout>

@@ -1,4 +1,4 @@
-import graphqlconfImg from "./graphqlconf.png";
+import graphqlconfImg from "./graphqlconf.webp";
 
 export function SideBanner() {
   return (
@@ -14,9 +14,11 @@ export function SideBanner() {
         <img
           alt="GraphQL Conf"
           className="rounded-xs"
+          decoding="async"
+          height={191}
           loading="lazy"
           src={graphqlconfImg.src}
-          width="339px"
+          width={339}
         />
       </a>
     </div>

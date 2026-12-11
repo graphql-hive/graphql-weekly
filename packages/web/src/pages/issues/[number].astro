@@ -15,13 +15,17 @@ export async function getStaticPaths() {
   const { allIssues, firstIssueNumber, topicsList } = await getAllIssues();
   const topicsTitles = Object.keys(topicsList);
 
+  // Only pass what the page renders: every prop of the hydrated island is
+  // serialized into the HTML, so passing allIssues added ~1.6 MB per page.
+  const issueNumbers = allIssues.map((issue) => issue.number);
+
   return allIssues.map((issue) => ({
     params: { number: String(issue.number) },
-    props: { issue, allIssues, firstIssueNumber, topicsTitles },
+    props: { issue, issueNumbers, firstIssueNumber, topicsTitles },
   }));
 }
 
-const { issue, allIssues, firstIssueNumber, topicsTitles } = Astro.props;
+const { issue, issueNumbers, firstIssueNumber, topicsTitles } = Astro.props;
 const canonicalPath = `/issues/${issue.number}/`;
 ---
 
@@ -36,12 +40,12 @@ const canonicalPath = `/issues/${issue.number}/`;
   <IssuePage
     client:load
     issue={issue}
-    allIssues={allIssues}
+    issueNumbers={issueNumbers}
     firstIssueNumber={firstIssueNumber}
     pathname={Astro.url.pathname}
     topicsTitles={topicsTitles}
   />
   <Footer>
-    <Playground client:only="react" />
+    <Playground client:visible />
   </Footer>
 </Layout>
