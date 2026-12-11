@@ -14,7 +14,28 @@ export const GET: APIRoute = async () => {
     "",
     "Each issue groups hand-picked links (articles, tools and open source, videos, events) by topic. Issue pages link out to the original sources.",
     "",
+    `- [Full archive](${absoluteUrl("/llms-full.txt")}): every issue's links with summaries, in one Markdown file`,
     `- [RSS feed](${absoluteUrl("/rss.xml")}): the latest issues with full link lists`,
+    "",
+    "Every issue and topic page has a Markdown version: add `.md` to the path without the trailing slash, e.g. " +
+      absoluteUrl("/issues/429.md") +
+      " or " +
+      absoluteUrl("/topic/Articles.md") +
+      ".",
+    "",
+    "## GraphQL API",
+    "",
+    "The archive is also available through a public GraphQL API at https://api.graphqlweekly.com/graphql, for example:",
+    "",
+    "```graphql",
+    "{",
+    "  allIssues(limit: 5) {",
+    "    number",
+    "    date",
+    "    topics { title links { title url text } }",
+    "  }",
+    "}",
+    "```",
     "",
     "## Topics",
     "",

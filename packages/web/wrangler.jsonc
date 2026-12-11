@@ -8,6 +8,8 @@
   "assets": {
     "binding": "ASSETS",
     "directory": "./dist",
+    // Serve dist/client/404.html (src/pages/404.astro) for unknown paths.
+    "not_found_handling": "404-page",
   },
   "observability": {
     "enabled": true,

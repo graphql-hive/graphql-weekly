@@ -1,0 +1,12 @@
+# Markdown versions of pages are for agents and LLMs. Point search engines at
+# the HTML page as canonical instead of noindexing them, so AI crawlers can
+# still read them. https://developers.cloudflare.com/workers/static-assets/headers/
+/issues/:number.md
+  Link: <https://www.graphqlweekly.com/issues/:number/>; rel="canonical"
+
+/topic/:slug.md
+  Link: <https://www.graphqlweekly.com/topic/:slug/>; rel="canonical"
+
+# Hashed build assets never change.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

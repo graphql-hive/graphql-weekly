@@ -411,7 +411,8 @@ test.describe("Textarea Auto-resize", () => {
     const card = ourLink.locator("xpath=ancestor::*[@role='button']");
     const descInput = card.locator('[aria-label="Link description"]');
 
-    // Get initial height
+    // Get initial height (wait for the card to render; boundingBox() doesn't wait)
+    await expect(descInput).toBeVisible();
     const initialBox = await descInput.boundingBox();
     expect(initialBox).toBeTruthy();
     const initialHeight = initialBox!.height;

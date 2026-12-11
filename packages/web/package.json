@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "check:seo": "bun scripts/check-seo.ts",
     "deploy": "wrangler deploy",
     "wrangler:dev": "wrangler dev",
     "localflare": "bunx localflare",

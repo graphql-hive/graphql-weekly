@@ -34,6 +34,7 @@ const canonicalPath = `/issues/${issue.number}/`;
   description={issueDescription(issue)}
   canonicalPath={canonicalPath}
   type="article"
+  markdownPath={`/issues/${issue.number}.md`}
   publishedTime={issue.date}
   jsonLd={issueJsonLd(issue, absoluteUrl(canonicalPath))}
 >

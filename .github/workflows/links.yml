@@ -1,0 +1,40 @@
+name: Check links
+
+# The archive links out to thousands of articles; report the ones that died.
+on:
+  schedule:
+    - cron: "0 6 1 * *" # monthly
+  workflow_dispatch:
+
+jobs:
+  links:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun turbo build --filter=@gqlweekly/web
+
+      - name: Check links in the built site
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress
+            --root-dir packages/web/dist/client
+            --max-concurrency 16
+            --accept 200..=299,403,429
+            'packages/web/dist/client/**/index.html'
+          format: markdown
+          output: lychee-report.md
+          jobSummary: true
+          fail: false
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: link-report
+          path: lychee-report.md

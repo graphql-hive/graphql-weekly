@@ -15,6 +15,10 @@ interface Props {
   type?: "website" | "article";
   publishedTime?: string;
   jsonLd?: unknown;
+  /** Path of this page's Markdown version, e.g. "/issues/429.md". */
+  markdownPath?: string;
+  /** Keep the page out of search results (and drop its canonical), e.g. the 404 page. */
+  noindex?: boolean;
 }
 
 const defaults = {
@@ -31,6 +35,8 @@ const {
   type = "website",
   publishedTime,
   jsonLd,
+  markdownPath,
+  noindex = false,
 } = Astro.props;
 
 const canonical = absoluteUrl(canonicalPath);
@@ -74,7 +80,18 @@ import "../index.css";
       )
     }
 
-    <link rel="canonical" href={canonical} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <link rel="canonical" href={canonical} />
+      )
+    }
+    {
+      markdownPath && (
+        <link rel="alternate" type="text/markdown" href={markdownPath} />
+      )
+    }
     <link
       rel="alternate"
       type="application/rss+xml"

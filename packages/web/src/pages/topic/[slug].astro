@@ -33,6 +33,7 @@ const canonicalPath = `/topic/${getTopicUrlFriendly(topicTitle)}/`;
   title={`${topicTitle} – GraphQL articles and resources | GraphQL Weekly`}
   description={topicDescription(topicTitle, topicLinks)}
   canonicalPath={canonicalPath}
+  markdownPath={`/topic/${getTopicUrlFriendly(topicTitle)}.md`}
   jsonLd={topicJsonLd(topicTitle, topicLinks, absoluteUrl(canonicalPath))}
 >
   <TopicPage
