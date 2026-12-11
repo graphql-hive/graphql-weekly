@@ -13,5 +13,5 @@ function typescript(Prism: any) {
   Prism.languages.ts = Prism.languages.typescript;
 }
 
-// eslint-disable-next-line import/no-default-export -- Prism language registration format
+// eslint-disable-next-line import-x/no-default-export -- Prism language registration format
 export default typescript;

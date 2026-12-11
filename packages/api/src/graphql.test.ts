@@ -1,15 +1,15 @@
-import { SELF } from 'cloudflare:test'
+import { exports } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 
 describe('GraphQL API', () => {
   it('should respond to health check', async () => {
-    const response = await SELF.fetch('http://localhost/health')
+    const response = await exports.default.fetch('http://localhost/health')
     expect(response.status).toBe(200)
     expect(await response.text()).toBe('OK')
   })
 
   it('should return issues list', async () => {
-    const response = await SELF.fetch('http://localhost/graphql', {
+    const response = await exports.default.fetch('http://localhost/graphql', {
       body: JSON.stringify({ query: '{ allIssues { id title } }' }),
       headers: { 'Content-Type': 'application/json' },
       method: 'POST',
@@ -20,7 +20,7 @@ describe('GraphQL API', () => {
   })
 
   it('should return null for me when not authenticated', async () => {
-    const response = await SELF.fetch('http://localhost/graphql', {
+    const response = await exports.default.fetch('http://localhost/graphql', {
       body: JSON.stringify({ query: '{ me { id isCollaborator } }' }),
       headers: { 'Content-Type': 'application/json' },
       method: 'POST',
@@ -30,7 +30,7 @@ describe('GraphQL API', () => {
   })
 
   it('should reject issue(by: {}) with validation error', async () => {
-    const response = await SELF.fetch('http://localhost/graphql', {
+    const response = await exports.default.fetch('http://localhost/graphql', {
       body: JSON.stringify({ query: '{ issue(by: {}) { id } }' }),
       headers: { 'Content-Type': 'application/json' },
       method: 'POST',
@@ -43,7 +43,7 @@ describe('GraphQL API', () => {
   })
 
   it('should reject mutations when not authenticated', async () => {
-    const response = await SELF.fetch('http://localhost/graphql', {
+    const response = await exports.default.fetch('http://localhost/graphql', {
       body: JSON.stringify({
         query: `mutation { createIssue(title: "Test", number: 1, published: false) { id } }`,
       }),

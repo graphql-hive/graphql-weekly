@@ -26,5 +26,5 @@ const config: CodegenConfig = {
   schema: './src/schema.graphql',
 }
 
-// eslint-disable-next-line import/no-default-export -- required by graphql-codegen
+// eslint-disable-next-line import-x/no-default-export -- required by graphql-codegen
 export default config

@@ -425,7 +425,7 @@ export const resolvers: Resolvers = {
       } else if (issue.published) {
         if (ctx.env.LOCAL_DEV || ctx.env.E2E_TEST) {
           const [{ render }, { Newsletter }] = await Promise.all([
-            import('@react-email/components'),
+            import('react-email'),
             import('../email'),
           ])
           const devIssueDate = issue.date
@@ -513,7 +513,8 @@ export const resolvers: Resolvers = {
         ctx.waitUntil(
           triggerDeploy(ctx.env.GITHUB_TOKEN, issue.number).catch(
             // eslint-disable-next-line no-console
-            (error: unknown) => console.error('Failed to trigger deploy:', error),
+            (error: unknown) =>
+              console.error('Failed to trigger deploy:', error),
           ),
         )
       }

@@ -9,7 +9,8 @@
     "strict": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
-    "isolatedModules": true
+    "isolatedModules": true,
+    "types": ["bun"]
   },
   "include": ["src", "*.ts"]
 }

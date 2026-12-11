@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 import { cleanupAll } from "./cleanup";
 
-// eslint-disable-next-line import/no-default-export
+// eslint-disable-next-line import-x/no-default-export
 export default async function globalTeardown() {
   try {
     const { issues, links, topics } = await cleanupAll();

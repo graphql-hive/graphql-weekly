@@ -12,12 +12,11 @@ const config: CodegenConfig = {
           func: "../client/fetcher#fetcher",
         },
         reactQueryVersion: 5,
+        scalars: {
+          DateTime: "string",
+        },
       },
-      plugins: [
-        "typescript",
-        "typescript-operations",
-        "typescript-react-query",
-      ],
+      plugins: ["typescript-operations", "typescript-react-query"],
     },
   },
   hooks: {
@@ -26,5 +25,5 @@ const config: CodegenConfig = {
   schema: "../api/src/schema.graphql",
 };
 
-// eslint-disable-next-line import/no-default-export -- required by graphql-codegen
+// eslint-disable-next-line import-x/no-default-export -- required by graphql-codegen
 export default config;

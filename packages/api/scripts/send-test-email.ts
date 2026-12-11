@@ -17,8 +17,8 @@
  * Note: Without domain verification, you can only send to your Resend account email.
  */
 
-import { render } from '@react-email/components'
 import { file } from 'bun'
+import { render } from 'react-email'
 import { Resend } from 'resend'
 
 import { Newsletter } from '../src/email'

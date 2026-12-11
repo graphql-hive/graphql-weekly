@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import {
   Body,
   Column,
@@ -11,8 +12,7 @@ import {
   Row,
   Section,
   Text,
-} from '@react-email/components'
-import { Fragment } from 'react'
+} from 'react-email'
 
 import { issue399 } from './newsletter.fixture'
 

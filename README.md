@@ -45,7 +45,7 @@ packages/
 
 ## Development
 
-**Prerequisites:** Bun 1.3.5, Node >=24.1.0
+**Prerequisites:** Bun 1.4.5, Node >=24.1.0
 
 ### Setup
 
@@ -143,7 +143,3 @@ bun run email  # Start dev server with live preview
 
 Templates live in `src/email/templates/`.
 Each template default exports a React component with optional `PreviewProps` for the dev server.
-
-## Debt
-
-- Can't update Vitest to v4 until [cloudflare/workers-sdk#11064](https://github.com/cloudflare/workers-sdk/issues/11064) is closed.
