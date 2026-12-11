@@ -117,7 +117,9 @@ GraphQL API running on Cloudflare Workers with D1 database. Handles mutations at
 
 GitHub Actions runs lint, typecheck, and tests on every PR. On merge to `main`, all packages deploy to Cloudflare.
 
-PRs with changes get preview deployments at `https://{branch-slug}-api.graphqlweekly.com` (and equivalent for CMS/web).
+PRs with changes get preview deployments at `https://{branch-slug}-api.graphqlweekly.com` (and equivalent for CMS/web). CI links them from a PR comment and as GitHub Deployments (`preview-web`, `preview-cms`, `preview-api`) on the PR.
+
+Publishing an issue in the CMS makes the API worker send a `cms-publish` [`repository_dispatch`](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event) to this repo (it needs a `GITHUB_TOKEN` worker secret with access to this repository). That runs the CI workflow on `main`, which rebuilds and deploys the site with the new issue. No commit is pushed, so branch protection doesn't get in the way.
 
 **Required secrets:** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_ZONE_ID`, `TURBO_TOKEN`, `TURBO_TEAM`
 

@@ -5,6 +5,15 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Sent by the API worker when an issue is published in the CMS, so the
+  # static site is rebuilt with the new issue and deployed.
+  repository_dispatch:
+    types: [cms-publish]
+
+# Never run two production deploys at once; PR runs supersede each other.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
@@ -44,6 +53,8 @@ jobs:
     needs: check
     runs-on: ubuntu-24.04
     permissions:
+      contents: read
+      deployments: write
       pull-requests: write
     steps:
       - uses: actions/checkout@v4
@@ -142,6 +153,30 @@ jobs:
           issue-number: ${{ github.event.pull_request.number }}
           body: ${{ steps.comment.outputs.body }}
           edit-mode: replace
+
+      - name: Create GitHub Deployments for previews
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          SLUG: ${{ steps.url.outputs.branch-slug }}
+          DEPLOYED_API: ${{ steps.deploy-api.outcome == 'success' }}
+          DEPLOYED_CMS: ${{ steps.deploy-cms.outcome == 'success' }}
+          DEPLOYED_WEB: ${{ steps.deploy-web.outcome == 'success' }}
+        run: |
+          deploy() {
+            local pkg="$1" url="$2"
+            local id
+            id=$(jq -n --arg ref "$SHA" --arg env "preview-$pkg" \
+              '{ref: $ref, environment: $env, auto_merge: false, transient_environment: true, required_contexts: []}' \
+              | gh api "repos/${{ github.repository }}/deployments" --input - --jq .id)
+            gh api "repos/${{ github.repository }}/deployments/$id/statuses" \
+              -f state=success -f environment_url="$url" -F auto_inactive=true >/dev/null
+            echo "preview-$pkg: $url"
+          }
+          if [ "$DEPLOYED_WEB" = "true" ]; then deploy web "https://$SLUG-graphqlweekly-v2.recc.workers.dev"; fi
+          if [ "$DEPLOYED_CMS" = "true" ]; then deploy cms "https://$SLUG-cms.graphqlweekly.com"; fi
+          if [ "$DEPLOYED_API" = "true" ]; then deploy api "https://$SLUG-api.graphqlweekly.com/graphql"; fi
 
       - name: Deploy preview auth worker
         working-directory: packages/api
