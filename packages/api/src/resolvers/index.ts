@@ -7,7 +7,10 @@ import type { Resolvers } from '../generated/graphql'
 import type { GraphQLContext, User } from '../worker'
 
 import { GITHUB_REPO_NAME, GITHUB_REPO_OWNER } from '../auth'
-import { createEmailCampaign } from '../services/mailchimp'
+import {
+  createEmailCampaign,
+  syncSubscriberToMailchimp,
+} from '../services/mailchimp'
 import { isSilentlyDroppedSubmission } from '../spam-protection'
 
 // Extended types with prefetched data for N+1 optimization
@@ -307,6 +310,7 @@ export const resolvers: Resolvers = {
         .insertInto('Subscriber')
         .values({ email, id, name })
         .execute()
+      syncSubscriberToMailchimp(ctx, { email, name })
       return { email, id, name }
     },
     createTopic: async (_parent, { issue_comment, issueId, title }, ctx) => {
