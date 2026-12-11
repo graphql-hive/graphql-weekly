@@ -14,6 +14,14 @@ import {
   Text,
 } from 'react-email'
 
+import {
+  getIssueUrl,
+  getPreviewText,
+  SITE_URL,
+  tagIssueLink,
+  utmForIssue,
+  withUtm,
+} from '../campaign'
 import { issue399 } from './newsletter.fixture'
 
 export const colorMap: Record<string, string> = {
@@ -47,16 +55,37 @@ export interface NewsletterTopic {
   title: string
 }
 
+/**
+ * Optional sponsor slot. Off by default: nothing is rendered unless a sponsor
+ * is passed in explicitly.
+ */
+export interface NewsletterSponsor {
+  alt: string
+  height?: number
+  href: string
+  imageUrl: string
+  width?: number
+}
+
 export interface NewsletterProps {
   isFoundationEdition?: boolean
   issueDate?: string
   issueNumber: number
   /** @deprecated Use issueNumber instead */
   issueTitle?: string
+  /** Inbox preview line. Defaults to the next few link titles. */
+  previewText?: string
+  sponsor?: NewsletterSponsor
   topics: NewsletterTopic[]
 }
 
-function TopicSection({ topic }: { topic: NewsletterTopic }) {
+function TopicSection({
+  issueNumber,
+  topic,
+}: {
+  issueNumber: number
+  topic: NewsletterTopic
+}) {
   const color = getColor(topic.title)
 
   return (
@@ -81,7 +110,7 @@ function TopicSection({ topic }: { topic: NewsletterTopic }) {
             <Fragment key={index}>
               {index > 0 && <hr style={styles.hr} />}
               <Link
-                href={link.url}
+                href={tagIssueLink(link.url, issueNumber)}
                 style={{ ...styles.linkTitle, display: 'block' }}
               >
                 {link.title}
@@ -102,29 +131,32 @@ function FoundationHeader() {
         Welcome to GraphQL Weekly: Foundation Edition!
       </Text>
       <Text style={styles.bodyText}>
-        Prisma is a part of the GraphQL Foundation and they have partnered with
-        the{' '}
+        GraphQL Weekly is curated by{' '}
+        <Link href="https://the-guild.dev/" style={styles.link}>
+          The Guild
+        </Link>{' '}
+        and the GraphQL community. This edition also brings you the latest news
+        from the{' '}
         <Link
-          href="https://foundation.graphql.org/news/graphql-newsletter/"
+          href="https://graphql.org/community/foundation/"
           style={styles.link}
         >
-          foundation's new newsletter
-        </Link>{' '}
-        to bring you the latest Foundation news.
+          GraphQL Foundation
+        </Link>
+        .
       </Text>
       <Section style={styles.foundationBox}>
         <Text style={styles.foundationText}>
           <em>
             The{' '}
             <Link
-              href="https://foundation.graphql.org/faq/"
+              href="https://graphql.org/community/foundation/"
               style={styles.link}
             >
               GraphQL Foundation
             </Link>{' '}
             provides governance for GraphQL as well as vendor-neutral oversight
-            of funding, events, operations resources, and more. It was formed in
-            2018 by{' '}
+            of funding, events, operations resources, and more. It was formed by{' '}
             <Link
               href="https://landscape.graphql.org/category=graph-ql-foundation-member&format=logo-mode"
               style={styles.link}
@@ -141,8 +173,11 @@ function FoundationHeader() {
         <Text style={styles.foundationText}>
           <em>
             You can find out more by visiting{' '}
-            <Link href="https://foundation.graphql.org/" style={styles.link}>
-              foundation.graphql.org
+            <Link
+              href="https://graphql.org/community/foundation/"
+              style={styles.link}
+            >
+              graphql.org/community/foundation
             </Link>
           </em>
         </Text>
@@ -165,9 +200,12 @@ function FoundationFooter() {
       </Text>
       <Text style={styles.bodyText}>
         Organizations interested in becoming members of the GraphQL Foundation
-        or the GraphQL Specification can learn more on our{' '}
-        <Link href="https://foundation.graphql.org/join/" style={styles.link}>
-          member page
+        or the GraphQL Specification can learn more on the{' '}
+        <Link
+          href="https://graphql.org/community/foundation/join/"
+          style={styles.link}
+        >
+          Foundation&apos;s membership page
         </Link>
         . If you have questions about membership, please send an email to{' '}
         <Link href="mailto:membership@graphql.org" style={styles.link}>
@@ -183,8 +221,13 @@ export function Newsletter({
   isFoundationEdition = false,
   issueDate,
   issueNumber,
+  previewText,
+  sponsor,
   topics = [],
 }: NewsletterProps) {
+  const siteUtm = utmForIssue(issueNumber)
+  const issueUrl = withUtm(getIssueUrl(issueNumber), siteUtm)
+  const homeUrl = withUtm(`${SITE_URL}/`, siteUtm)
   const firstTopic = topics[0]
   const restTopics = topics.slice(1)
   const firstTopicColor = firstTopic
@@ -223,7 +266,7 @@ export function Newsletter({
           }
         `}</style>
       </Head>
-      <Preview>{`GraphQL Weekly - Issue ${issueNumber}`}</Preview>
+      <Preview>{previewText ?? getPreviewText(issueNumber, topics)}</Preview>
       <Body style={styles.body}>
         {/* 3-column table with rowspan for Gmail-compatible overlap */}
         <table
@@ -276,11 +319,8 @@ export function Newsletter({
                               </td>
                               <td style={{ width: '100%' }}>&nbsp;</td>
                               <td style={{ verticalAlign: 'middle' }}>
-                                <Link
-                                  href="*|LIST:URL|*"
-                                  style={styles.viewLink}
-                                >
-                                  View in browser
+                                <Link href={issueUrl} style={styles.viewLink}>
+                                  Read on the web
                                   <Img
                                     alt=""
                                     height={12}
@@ -436,7 +476,10 @@ export function Newsletter({
                                     <Fragment key={index}>
                                       {index > 0 && <hr style={styles.hr} />}
                                       <Link
-                                        href={link.url}
+                                        href={tagIssueLink(
+                                          link.url,
+                                          issueNumber,
+                                        )}
                                         style={{
                                           ...styles.linkTitle,
                                           display: 'block',
@@ -481,31 +524,34 @@ export function Newsletter({
           {/* Rest of Topics */}
           <Section style={{ paddingTop: '16px' }}>
             {restTopics.map((topic, index) => (
-              <TopicSection key={index} topic={topic} />
+              <TopicSection
+                issueNumber={issueNumber}
+                key={index}
+                topic={topic}
+              />
             ))}
           </Section>
 
-          {/* Stellate Banner */}
-          <Section style={styles.bannerBox}>
-            <Link href="https://stellate.co/">
-              <Img
-                alt="Stellate"
-                height={340}
-                src="https://imgur.com/ihcMKzO.png"
-                style={{ height: 'auto', maxWidth: '100%' }}
-                width={680}
-              />
-            </Link>
-          </Section>
+          {/* Optional sponsor slot (off unless a sponsor is passed in) */}
+          {sponsor && (
+            <Section style={styles.bannerBox}>
+              <Link href={sponsor.href}>
+                <Img
+                  alt={sponsor.alt}
+                  height={sponsor.height ?? 340}
+                  src={sponsor.imageUrl}
+                  style={{ height: 'auto', maxWidth: '100%' }}
+                  width={sponsor.width ?? 680}
+                />
+              </Link>
+            </Section>
+          )}
 
           {isFoundationEdition && <FoundationFooter />}
 
           {/* Footer Links */}
           <Section style={{ marginTop: '64px', textAlign: 'center' }}>
-            <Link
-              href="https://www.graphqlweekly.com/"
-              style={styles.footerLink}
-            >
+            <Link href={homeUrl} style={styles.footerLink}>
               View all issues
             </Link>
             <Link
@@ -514,8 +560,8 @@ export function Newsletter({
             >
               Follow on Twitter
             </Link>
-            <Link href="https://slack.prisma.io/" style={styles.footerLink}>
-              Join us on Slack
+            <Link href="https://discord.graphql.org/" style={styles.footerLink}>
+              Join us on Discord
             </Link>
           </Section>
 
@@ -523,10 +569,7 @@ export function Newsletter({
           <Section style={{ padding: '42px 0 64px', textAlign: 'center' }}>
             <Text style={styles.footerText}>
               If you were forwarded this newsletter and you like it, you can{' '}
-              <Link
-                href="https://graphqlweekly.com/"
-                style={styles.footerTextLink}
-              >
+              <Link href={homeUrl} style={styles.footerTextLink}>
                 subscribe here
               </Link>
               .
@@ -588,7 +631,7 @@ const styles = {
     display: 'inline-block',
     fontSize: '18px',
     fontWeight: 500,
-    marginLeft: '33px',
+    margin: '0 16px 12px',
     textDecoration: 'none',
   },
   footerText: {
