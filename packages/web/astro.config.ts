@@ -21,8 +21,8 @@ async function getIssueDates(): Promise<Map<string, string | undefined>> {
 let issueDates: Promise<Map<string, string | undefined>> | undefined;
 
 export default defineConfig({
+  // Worker settings live in cloudflare.config.ts.
   adapter: cloudflare({
-    configPath: "./wrangler.jsonc",
     imageService: "compile",
   }),
   integrations: [

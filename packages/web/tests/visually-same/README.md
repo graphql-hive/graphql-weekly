@@ -70,10 +70,10 @@ bun run src/cli.ts screenshot-production
 
 ### For `compare` and `update-baseline` commands:
 
-Wrangler dev server must be running:
+The built site must be served locally (`astro preview`, which runs it in workerd):
 
 ```bash
-bun run wrangler:dev
+bun run build && bun run preview --port 4321
 ```
 
 The CLI connects to `http://localhost:4321` to capture screenshots.

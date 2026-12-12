@@ -35,6 +35,7 @@ export default [
       ".localflare/",
       ".turbo/",
       ".wrangler/",
+      "**/.cloudflare/",
       "**/wrangler/",
       "dist/",
       "**/dist/",
