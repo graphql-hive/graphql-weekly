@@ -70,18 +70,27 @@ function isAllowedOrigin(origin: string): boolean {
   }
 }
 
+function withHeaders(
+  response: Response,
+  extra: Record<string, string>,
+): Response {
+  const headers = new Headers(response.headers)
+  for (const [name, value] of Object.entries(extra)) headers.set(name, value)
+  return new Response(response.body, {
+    headers,
+    status: response.status,
+    statusText: response.statusText,
+  })
+}
+
 function addCorsHeaders(
   response: Response,
   corsOrigin: string | null,
 ): Response {
   if (!corsOrigin) return response
-  const headers = new Headers(response.headers)
-  headers.set('Access-Control-Allow-Origin', corsOrigin)
-  headers.set('Access-Control-Allow-Credentials', 'true')
-  return new Response(response.body, {
-    headers,
-    status: response.status,
-    statusText: response.statusText,
+  return withHeaders(response, {
+    'Access-Control-Allow-Credentials': 'true',
+    'Access-Control-Allow-Origin': corsOrigin,
   })
 }
 
@@ -173,12 +182,20 @@ export default {
           // No session or invalid session
         }
 
-        const response = await yoga.fetch(request, {
+        let response = await yoga.fetch(request, {
           db,
           env,
           user,
           waitUntil: ctx.waitUntil.bind(ctx),
         })
+        if (user) {
+          // Signed-in responses can include drafts (collaborators) or
+          // per-user data (`me`). Never let a shared cache (Stellate,
+          // Cloudflare) store them and serve them to anonymous visitors.
+          response = withHeaders(response, {
+            'Cache-Control': 'private, no-store',
+          })
+        }
         return addCorsHeaders(response, corsOrigin)
       }
 
