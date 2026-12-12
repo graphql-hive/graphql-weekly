@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { CMS_URL } from "../urls.ts";
+import { readGraphQLBody } from "../util.ts";
 
 test.describe("Curate Fresh Issue", () => {
   test.use({ storageState: "src/.auth/user.json" });
@@ -56,7 +57,9 @@ test.describe("Curate Fresh Issue", () => {
     const createLinkResponse = page.waitForResponse(async (res) => {
       if (!res.url().includes("/graphql")) return false;
       if (res.request().method() !== "POST") return false;
-      const body = await res.json().catch(() => null);
+      const body = await readGraphQLBody<{
+        createLink?: { id: string } | null;
+      }>(res);
       if (body?.data?.createLink?.id) {
         createdLinkId = body.data.createLink.id;
         return true;
@@ -71,7 +74,9 @@ test.describe("Curate Fresh Issue", () => {
     await page.waitForResponse(async (res) => {
       if (!res.url().includes("/graphql")) return false;
       if (res.request().method() !== "POST") return false;
-      const body = await res.json().catch(() => null);
+      const body = await readGraphQLBody<{
+        unassignedLinks?: { id: string }[] | null;
+      }>(res);
       const unassignedLinks = body?.data?.unassignedLinks;
       return (
         Array.isArray(unassignedLinks) &&
@@ -125,8 +130,8 @@ test.describe("Curate Fresh Issue", () => {
       if (!res.url().includes("/graphql")) return false;
       if (res.request().method() !== "POST") return false;
       if (res.status() !== 200) return false;
-      const body = await res.json().catch(() => null);
-      return body?.data && !body?.errors;
+      const body = await readGraphQLBody<unknown>(res);
+      return !!body?.data && !body.errors;
     });
     await saveBtn.click();
     await saveResponsePromise;
@@ -180,8 +185,8 @@ test.describe("Curate Fresh Issue", () => {
     const draftResponsePromise = page.waitForResponse(async (res) => {
       if (!res.url().includes("/graphql")) return false;
       if (res.request().method() !== "POST") return false;
-      const body = await res.json().catch(() => null);
-      return body?.data?.publishEmailDraft && !body?.errors;
+      const body = await readGraphQLBody<{ publishEmailDraft?: unknown }>(res);
+      return !!body?.data?.publishEmailDraft && !body.errors;
     });
     await draftEmailBtn.click();
     const response = await draftResponsePromise;

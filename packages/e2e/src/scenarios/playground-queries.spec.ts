@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import type { GraphQLBody } from "../util.ts";
+
 import { WEB_URL } from "../urls.ts";
 
 const playgroundQueries = [
@@ -22,10 +24,12 @@ test.describe("Playground", () => {
 
     // IntersectionObserver fires the first query automatically
     const response = await responsePromise;
-    const body = await response.json();
+    const body = (await response.json()) as GraphQLBody<{
+      allIssues?: unknown;
+    }>;
     expect(body.errors).toBeUndefined();
     expect(body.data).toBeDefined();
-    expect(body.data.allIssues).toBeDefined();
+    expect(body.data?.allIssues).toBeDefined();
   });
 
   for (const title of playgroundQueries) {
@@ -48,7 +52,7 @@ test.describe("Playground", () => {
       await runButton.click();
       const response = await responsePromise;
 
-      const body = await response.json();
+      const body = (await response.json()) as GraphQLBody<unknown>;
       expect(body.errors).toBeUndefined();
       expect(body.data).toBeDefined();
     });
