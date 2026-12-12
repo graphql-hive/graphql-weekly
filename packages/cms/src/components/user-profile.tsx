@@ -176,15 +176,15 @@ export function UserProfile() {
           <hr className="border-t border-neu-200 dark:border-neu-700" />
           <button
             className={menuItemClass}
-            onClick={() =>
-              signOut({
+            onClick={() => {
+              void signOut({
                 fetchOptions: {
                   onSuccess: () => {
                     location.href = "/login";
                   },
                 },
-              })
-            }
+              });
+            }}
             role="menuitem"
             type="button"
           >
