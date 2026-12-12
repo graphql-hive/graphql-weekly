@@ -37,7 +37,9 @@ async function main() {
     try {
       const result =
         await $`bunx wrangler d1 execute ${DB_NAME} ${locationFlag} --json --command="SELECT * FROM ${table}"`.quiet()
-      const output = JSON.parse(result.stdout.toString())
+      const output = JSON.parse(result.stdout.toString()) as {
+        results?: unknown[]
+      }[]
       const rows = output[0]?.results || []
       console.log(`  ${table}: ${rows.length} rows`)
 

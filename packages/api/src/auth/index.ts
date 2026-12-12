@@ -69,10 +69,12 @@ export async function getVerifiedEmails(
 
   if (!response.ok) return []
 
-  const emails = (await response.json()) as {
-    email: string
-    verified: boolean
-  }[]
+  const emails = await response.json<
+    {
+      email: string
+      verified: boolean
+    }[]
+  >()
 
   return emails.filter((e) => e.verified).map((e) => e.email)
 }
@@ -91,7 +93,7 @@ export async function getUserOrgs(
 
   if (!response.ok) return []
 
-  const orgs = (await response.json()) as { login: string }[]
+  const orgs = await response.json<{ login: string }[]>()
   return orgs.map((o) => o.login)
 }
 

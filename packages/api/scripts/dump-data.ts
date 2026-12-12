@@ -1,6 +1,6 @@
 /* eslint-disable unicorn/no-process-exit */
 /* eslint-disable no-console */
-// @ts-expect-error - prisma not installed, script for legacy db dump
+// `@prisma/client` is no longer installed; see legacy-prisma.d.ts.
 import { PrismaClient } from '@prisma/client'
 import { mkdirSync, writeFileSync } from 'node:fs'
 

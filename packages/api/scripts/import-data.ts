@@ -135,14 +135,17 @@ async function main() {
       continue
     }
 
-    const data = JSON.parse(readFileSync(filePath, 'utf8'))
+    const data = JSON.parse(readFileSync(filePath, 'utf8')) as Record<
+      string,
+      unknown
+    >[]
     console.log(`  Importing ${data.length} ${config.table} records...`)
 
     if (data.length === 0) continue
 
     const sql = generateInsertSQL(config, data)
     const tmpFile = `/tmp/import_${config.table}.sql`
-    Bun.write(tmpFile, sql)
+    await Bun.write(tmpFile, sql)
 
     try {
       await $`npx wrangler d1 execute ${DB_NAME} ${locationFlag} --file=${tmpFile}`.quiet()
