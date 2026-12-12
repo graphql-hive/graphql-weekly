@@ -50,7 +50,11 @@ export function PageHeader({
     if (!id) return;
     publishIssueMutation.mutate(
       { id, published: true },
-      { onSuccess: () => qc.invalidateQueries({ queryKey: ["Issue", { id }] }) },
+      {
+        onSuccess: () => {
+          void qc.invalidateQueries({ queryKey: ["Issue", { id }] });
+        },
+      },
     );
   };
 
@@ -58,7 +62,11 @@ export function PageHeader({
     if (!id) return;
     publishEmailDraftMutation.mutate(
       { id, isFoundation, versionCount: (versionCount ?? 0) + 1 },
-      { onSuccess: () => qc.invalidateQueries({ queryKey: ["Issue", { id }] }) },
+      {
+        onSuccess: () => {
+          void qc.invalidateQueries({ queryKey: ["Issue", { id }] });
+        },
+      },
     );
   };
 
@@ -153,7 +161,7 @@ export function PageHeader({
                 <Button
                   className="text-base"
                   disabled={isMutating}
-                  onClick={handleDeleteIssue}
+                  onClick={() => void handleDeleteIssue()}
                   size="sm"
                   square
                   variant="danger"

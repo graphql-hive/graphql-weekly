@@ -1,17 +1,14 @@
 import type { ReactNode } from "react";
 
-import { PrismLight } from "react-syntax-highlighter";
+import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
 import graphql from "react-syntax-highlighter/dist/esm/languages/prism/graphql";
 import json from "react-syntax-highlighter/dist/esm/languages/prism/json";
 
 import { dark } from "./dark";
 import { Pre } from "./Pre";
 
-PrismLight.registerLanguage("graphql", graphql);
-PrismLight.registerLanguage("json", json);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- PrismLight types are incompatible with our usage
-const SyntaxHighlighter = PrismLight as any;
+SyntaxHighlighter.registerLanguage("graphql", graphql);
+SyntaxHighlighter.registerLanguage("json", json);
 
 type Props = {
   background?: boolean;
@@ -56,8 +53,7 @@ export function Code({
         <Pre {...props} background={background} compact={compact} />
       )}
       showLineNumbers={showLineNumbers}
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- dark theme object structure doesn't match CSSProperties
-      style={dark as any}
+      style={dark}
     >
       {code}
     </SyntaxHighlighter>

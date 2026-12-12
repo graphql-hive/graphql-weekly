@@ -19,7 +19,7 @@ export async function fetchGraphQL<T>({
     headers: { "Content-Type": "application/json" },
     method: "POST",
   });
-  return response.json();
+  return (await response.json()) as { data: T };
 }
 
 interface AllIssuesResponse {

@@ -11,7 +11,7 @@ const CONSUMED_KEY = "consumedSubmissions";
 
 export function getConsumedSubmissions(): string[] {
   try {
-    return JSON.parse(localStorage.getItem(CONSUMED_KEY) || "[]");
+    return JSON.parse(localStorage.getItem(CONSUMED_KEY) || "[]") as string[];
   } catch {
     return [];
   }

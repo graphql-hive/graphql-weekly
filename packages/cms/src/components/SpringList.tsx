@@ -64,7 +64,7 @@ export function SpringList({ children, onDragEnd }: SpringListProps) {
     setContainerHeight(heights.reduce((sum, h) => sum + h, 0));
 
     const positions = getYPositions(order.current);
-    api.start((i) => ({ immediate: true, y: positions[i] }));
+    void api.start((i) => ({ immediate: true, y: positions[i] }));
   }, [api, getYPositions]);
 
   useLayoutEffect(() => {
@@ -87,7 +87,9 @@ export function SpringList({ children, onDragEnd }: SpringListProps) {
   }, [children.length, measureHeights]);
 
   const bind = useDrag(
-    ({ active, args: [originalIndex], movement: [, my] }) => {
+    ({ active, args: [originalIndexArg], movement: [, my] }) => {
+      // `bind(i)` below passes the item's original index as the only arg.
+      const originalIndex = originalIndexArg as number;
       isDragging.current = active;
 
       const curIdx = order.current.indexOf(originalIndex);
@@ -111,7 +113,7 @@ export function SpringList({ children, onDragEnd }: SpringListProps) {
       const newOrder = swap(order.current, curIdx, targetIdx);
       const newPositions = getYPositions(newOrder);
 
-      api.start((i) => {
+      void api.start((i) => {
         if (i === originalIndex) {
           return {
             immediate: (key: string) => key === "zIndex",
@@ -133,7 +135,7 @@ export function SpringList({ children, onDragEnd }: SpringListProps) {
       if (!active) {
         order.current = newOrder;
         const finalPositions = getYPositions(order.current);
-        api.start((i) => ({
+        void api.start((i) => ({
           immediate: false,
           scale: 1,
           shadow: 0,
@@ -171,8 +173,7 @@ export function SpringList({ children, onDragEnd }: SpringListProps) {
               zIndex,
             }}
           >
-            {/* Bridge React 19 ReactNode to react-spring's expected type */}
-            {children[i] as unknown as React.JSX.Element}
+            {children[i]}
           </animated.div>
         );
       })}

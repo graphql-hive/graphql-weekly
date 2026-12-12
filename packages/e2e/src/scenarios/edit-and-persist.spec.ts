@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { createFreshIssue } from "../util";
+import { createFreshIssue, readGraphQLBody } from "../util";
 
 test.describe("Edit and Persist", () => {
   test.use({ storageState: "src/.auth/user.json" });
@@ -24,7 +24,9 @@ test.describe("Edit and Persist", () => {
     const createLinkResponse = page.waitForResponse(async (res) => {
       if (!res.url().includes("/graphql")) return false;
       if (res.request().method() !== "POST") return false;
-      const body = await res.json().catch(() => null);
+      const body = await readGraphQLBody<{
+        createLink?: { id: string } | null;
+      }>(res);
       if (body?.data?.createLink?.id) {
         createdLinkId = body.data.createLink.id;
         return true;
@@ -38,7 +40,9 @@ test.describe("Edit and Persist", () => {
     await page.waitForResponse(async (res) => {
       if (!res.url().includes("/graphql")) return false;
       if (res.request().method() !== "POST") return false;
-      const body = await res.json().catch(() => null);
+      const body = await readGraphQLBody<{
+        unassignedLinks?: { id: string }[] | null;
+      }>(res);
       const unassignedLinks = body?.data?.unassignedLinks;
       return (
         Array.isArray(unassignedLinks) &&
@@ -80,8 +84,8 @@ test.describe("Edit and Persist", () => {
       if (!res.url().includes("/graphql")) return false;
       if (res.request().method() !== "POST") return false;
       if (res.status() !== 200) return false;
-      const body = await res.json().catch(() => null);
-      return body?.data && !body?.errors;
+      const body = await readGraphQLBody<unknown>(res);
+      return !!body?.data && !body.errors;
     });
     await saveBtn.click();
     await saveResponsePromise;

@@ -138,7 +138,7 @@ test.describe("Link Position Ordering", () => {
       { id: issueId },
     );
 
-    const { links } = issue.topics[0]!;
+    const { links } = issue.topics[0];
     expect(links).toHaveLength(3);
     expect(links.map((l) => l.title)).toEqual([
       "Link Gamma",
@@ -182,7 +182,7 @@ test.describe("Link Position Ordering", () => {
       { id: issueId },
     );
 
-    const { links } = issue.topics[0]!;
+    const { links } = issue.topics[0];
     const gamma = links.find((l) => l.id === linkIds[2])!;
     const beta = links.find((l) => l.id === linkIds[1])!;
     expect(gamma.title).toBe("Gamma Updated");
@@ -226,7 +226,7 @@ test.describe("Link Position Ordering", () => {
       { id: issueId },
     );
 
-    const allLinkIds = issue.topics[0]!.links.map((l) => l.id);
+    const allLinkIds = issue.topics[0].links.map((l) => l.id);
     expect(allLinkIds).not.toContain(deleteLinkId);
   });
 

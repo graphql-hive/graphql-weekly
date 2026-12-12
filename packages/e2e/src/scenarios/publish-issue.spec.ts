@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { createFreshIssue } from "../util";
+import { createFreshIssue, readGraphQLBody } from "../util";
 
 test.describe("Publish Issue", () => {
   test.use({ storageState: "src/.auth/user.json" });
@@ -17,14 +17,16 @@ test.describe("Publish Issue", () => {
     const publishResponse = page.waitForResponse(async (res) => {
       if (!res.url().includes("/graphql")) return false;
       if (res.request().method() !== "POST") return false;
-      const body = await res.json().catch(() => null);
-      return body?.data?.updateIssue && !body?.errors;
+      const body = await readGraphQLBody<{ updateIssue?: unknown }>(res);
+      return !!body?.data?.updateIssue && !body.errors;
     });
     await page.getByRole("button", { name: "Publish" }).click();
     await publishResponse;
 
     // Tag should update to "live" without page reload
-    await expect(header.getByText("live", { exact: true })).toBeVisible({ timeout: 10_000 });
+    await expect(header.getByText("live", { exact: true })).toBeVisible({
+      timeout: 10_000,
+    });
     await expect(header.getByText("draft", { exact: true })).not.toBeVisible();
   });
 });
