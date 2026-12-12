@@ -102,7 +102,7 @@ export default function App({ command }: AppProps) {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- CLI initialization pattern
-    runCommand(command);
+    void runCommand(command);
   }, [command, runCommand]);
 
   if (phase === "") {
