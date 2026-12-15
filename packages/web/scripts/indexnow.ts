@@ -20,7 +20,10 @@ const SNAPSHOT = fileURLToPath(
   new URL("../.indexnow-live-sitemap.xml", import.meta.url),
 );
 const BUILT_SITEMAP = fileURLToPath(
-  new URL("../dist/client/sitemap-0.xml", import.meta.url),
+  new URL(
+    "../.cloudflare/output/v1/workers/default/assets/sitemap-0.xml",
+    import.meta.url,
+  ),
 );
 
 function parseSitemap(xml: string): Map<string, string> {

@@ -4,14 +4,15 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build", "codegen"],
-      "outputs": ["dist/**", ".wrangler/deploy/**"]
+      "outputs": ["dist/**", ".wrangler/deploy/**", ".cloudflare/output/**"]
     },
     "deploy": {
       "dependsOn": ["build", "^deploy"],
       "passThroughEnv": [
         "CLOUDFLARE_API_TOKEN",
         "CLOUDFLARE_ACCOUNT_ID",
-        "CLOUDFLARE_ZONE_ID"
+        "CLOUDFLARE_ZONE_ID",
+        "CF_SEND_TELEMETRY"
       ]
     },
     "codegen": {

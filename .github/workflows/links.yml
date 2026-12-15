@@ -25,10 +25,10 @@ jobs:
         with:
           args: >-
             --no-progress
-            --root-dir packages/web/dist/client
+            --root-dir packages/web/.cloudflare/output/v1/workers/default/assets
             --max-concurrency 16
             --accept 200..=299,403,429
-            'packages/web/dist/client/**/index.html'
+            'packages/web/.cloudflare/output/v1/workers/default/assets/**/index.html'
           format: markdown
           output: lychee-report.md
           jobSummary: true

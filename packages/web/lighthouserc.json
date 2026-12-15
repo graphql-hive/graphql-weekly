@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "staticDistDir": "./packages/web/dist/client",
+      "staticDistDir": "./packages/web/.cloudflare/output/v1/workers/default/assets",
       "url": [
         "http://localhost/",
         "http://localhost/issues/429/",
