@@ -101,7 +101,7 @@ export class Playground extends Component<Props, State> {
     }
   };
 
-  runQuery = async () => {
+  runQuery = () => {
     this.setState({ loading: true });
     fetchGraphQL({ query: this.state.selectedQuery.query })
       .then((result) => {

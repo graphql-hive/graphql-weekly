@@ -1,6 +1,8 @@
+import type { CSSProperties } from "react";
+
 import duotoneDark from "react-syntax-highlighter/dist/esm/styles/prism/duotone-dark";
 
-export const dark = {
+export const dark: Record<string, CSSProperties> = {
   ...duotoneDark,
 
   "attr-value": {

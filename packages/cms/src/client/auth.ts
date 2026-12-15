@@ -21,7 +21,7 @@ const authClient = createAuthClient({
 export const { signIn, signOut, useSession } = authClient;
 
 export function logIn() {
-  signIn.social({
+  void signIn.social({
     callbackURL: globalThis.location.origin,
     provider: "github",
   });

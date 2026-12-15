@@ -14,7 +14,7 @@ describe('GraphQL API', () => {
       headers: { 'Content-Type': 'application/json' },
       method: 'POST',
     })
-    const data = (await response.json()) as { data: { allIssues: unknown[] } }
+    const data = await response.json<{ data: { allIssues: unknown[] } }>()
     expect(data.data.allIssues).toBeDefined()
     expect(Array.isArray(data.data.allIssues)).toBe(true)
   })
@@ -25,7 +25,7 @@ describe('GraphQL API', () => {
       headers: { 'Content-Type': 'application/json' },
       method: 'POST',
     })
-    const data = (await response.json()) as { data: { me: null } }
+    const data = await response.json<{ data: { me: null } }>()
     expect(data.data.me).toBeNull()
   })
 
@@ -35,9 +35,9 @@ describe('GraphQL API', () => {
       headers: { 'Content-Type': 'application/json' },
       method: 'POST',
     })
-    const data = (await response.json()) as {
+    const data = await response.json<{
       errors?: { message: string }[]
-    }
+    }>()
     expect(data.errors).toBeDefined()
     expect(data.errors!.length).toBeGreaterThan(0)
   })
@@ -50,9 +50,9 @@ describe('GraphQL API', () => {
       headers: { 'Content-Type': 'application/json' },
       method: 'POST',
     })
-    const data = (await response.json()) as {
+    const data = await response.json<{
       errors?: { extensions?: { code: string }; message: string }[]
-    }
+    }>()
     expect(data.errors).toBeDefined()
     expect(data.errors?.[0]?.extensions?.code).toBe('UNAUTHENTICATED')
   })

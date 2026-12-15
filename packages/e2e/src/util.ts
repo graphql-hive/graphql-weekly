@@ -1,6 +1,22 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type Response } from "@playwright/test";
 
 import { CMS_URL } from "./urls.ts";
+
+/**
+ * Body of a GraphQL-over-HTTP response. Response predicates see every
+ * `/graphql` response on the page, so `TData` fields should be optional.
+ */
+export interface GraphQLBody<TData> {
+  data?: TData | null;
+  errors?: unknown[];
+}
+
+/** Reads a GraphQL response body, resolving to `null` if it isn't JSON. */
+export async function readGraphQLBody<TData>(
+  res: Response,
+): Promise<GraphQLBody<TData> | null> {
+  return (await res.json().catch(() => null)) as GraphQLBody<TData> | null;
+}
 
 /**
  * Creates a fresh issue and navigates to it.

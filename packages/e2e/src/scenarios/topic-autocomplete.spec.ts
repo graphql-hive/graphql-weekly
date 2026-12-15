@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { CMS_URL, WEB_URL } from "../urls.ts";
-import { createFreshIssue } from "../util";
+import { createFreshIssue, readGraphQLBody } from "../util";
 
 test.describe("Topic Autocomplete & New Features", () => {
   test.use({ storageState: "src/.auth/user.json" });
@@ -159,17 +159,21 @@ test.describe("Link Metadata Prefill", () => {
     const createLinkResponse = page.waitForResponse(async (res) => {
       if (!res.url().includes("/graphql")) return false;
       if (res.request().method() !== "POST") return false;
-      const body = await res.json().catch(() => null);
+      const body = await readGraphQLBody<{
+        createLink?: { id: string } | null;
+      }>(res);
       return !!body?.data?.createLink?.id;
     });
 
     await page.getByRole("button", { exact: true, name: "Add" }).click();
     const response = await createLinkResponse;
-    const body = await response.json();
-    const createdLink = body.data.createLink;
+    const body = await readGraphQLBody<{
+      createLink?: { text?: string | null; title?: string | null } | null;
+    }>(response);
+    const createdLink = body?.data?.createLink;
 
     // The server should have fetched metadata — title should be non-empty
-    expect(createdLink.title || createdLink.text).toBeTruthy();
+    expect(createdLink?.title || createdLink?.text).toBeTruthy();
 
     // After refetch, the link card should show the prefilled title
     await expect(linkInput).toHaveValue("");
@@ -208,7 +212,9 @@ test.describe("Partial Link Updates", () => {
     const createLinkResponse = page.waitForResponse(async (res) => {
       if (!res.url().includes("/graphql")) return false;
       if (res.request().method() !== "POST") return false;
-      const body = await res.json().catch(() => null);
+      const body = await readGraphQLBody<{
+        createLink?: { id: string } | null;
+      }>(res);
       if (body?.data?.createLink?.id) {
         createdLinkId = body.data.createLink.id;
         return true;
@@ -222,7 +228,9 @@ test.describe("Partial Link Updates", () => {
     await page.waitForResponse(async (res) => {
       if (!res.url().includes("/graphql")) return false;
       if (res.request().method() !== "POST") return false;
-      const body = await res.json().catch(() => null);
+      const body = await readGraphQLBody<{
+        unassignedLinks?: { id: string }[] | null;
+      }>(res);
       const unassignedLinks = body?.data?.unassignedLinks;
       return (
         Array.isArray(unassignedLinks) &&
@@ -258,8 +266,8 @@ test.describe("Partial Link Updates", () => {
       if (!res.url().includes("/graphql")) return false;
       if (res.request().method() !== "POST") return false;
       if (res.status() !== 200) return false;
-      const body = await res.json().catch(() => null);
-      return body?.data && !body?.errors;
+      const body = await readGraphQLBody<unknown>(res);
+      return !!body?.data && !body.errors;
     });
     await saveBtn.click();
     await saveResponse;
@@ -277,8 +285,8 @@ test.describe("Partial Link Updates", () => {
       if (!res.url().includes("/graphql")) return false;
       if (res.request().method() !== "POST") return false;
       if (res.status() !== 200) return false;
-      const body = await res.json().catch(() => null);
-      return body?.data && !body?.errors;
+      const body = await readGraphQLBody<unknown>(res);
+      return !!body?.data && !body.errors;
     });
     await saveBtn.click();
     await saveResponse2;

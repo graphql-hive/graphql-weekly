@@ -9,10 +9,10 @@ const AUTH_FILE = resolve(import.meta.dirname, ".auth/user.json");
 function getAuthCookies(): string {
   if (!existsSync(AUTH_FILE)) return "";
   try {
-    const state = JSON.parse(readFileSync(AUTH_FILE, "utf8"));
-    return (state.cookies || [])
-      .map((c: { name: string; value: string }) => `${c.name}=${c.value}`)
-      .join("; ");
+    const state = JSON.parse(readFileSync(AUTH_FILE, "utf8")) as {
+      cookies?: { name: string; value: string }[];
+    };
+    return (state.cookies || []).map((c) => `${c.name}=${c.value}`).join("; ");
   } catch {
     return "";
   }
@@ -31,7 +31,7 @@ async function gql<T>(
     },
     method: "POST",
   });
-  const json = await res.json();
+  const json = (await res.json()) as { data: T; errors?: unknown };
   if (json.errors) throw new Error(JSON.stringify(json.errors));
   return json.data;
 }
