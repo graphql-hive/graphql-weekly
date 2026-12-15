@@ -60,14 +60,20 @@ import {
 } from "../product/SubmissionsPanel";
 import { TopicAutocomplete } from "../product/TopicAutocomplete";
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      staleTime: 1000 * 60,
+// Created per island instance, never at module level: during SSR a
+// module-level client is shared by every request the server handles, so one
+// visitor's cached data (e.g. a collaborator's drafts) would be rendered into
+// another visitor's HTML.
+function createQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        refetchOnWindowFocus: false,
+        staleTime: 1000 * 60,
+      },
     },
-  },
-});
+  });
+}
 
 type TopicData = NonNullable<
   NonNullable<IssueQuery["issue"]>["topics"]
@@ -181,6 +187,7 @@ function TableOfContents({
 }
 
 export function IssuePage({ id }: { id: string }) {
+  const [queryClient] = useState(createQueryClient);
   return (
     <QueryClientProvider client={queryClient}>
       <IssuePageContent id={id} />

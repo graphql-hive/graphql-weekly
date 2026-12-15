@@ -82,13 +82,24 @@ async function withRetry<T>(
   throw lastError;
 }
 
+/**
+ * Server-side (SSR) request. Pass `cookie` (the incoming request's Cookie
+ * header) to make the request as the signed-in user, e.g. so collaborators
+ * see draft issues, which the API hides from anonymous requests.
+ */
 export async function serverFetch<TData>(
   document: GraphQLDocument,
   variables?: Record<string, unknown>,
+  { cookie }: { cookie?: string | null } = {},
 ): Promise<TData> {
   const query = document.toString();
+  const requestHeaders: Record<string, string> = cookie
+    ? { Cookie: cookie }
+    : {};
   try {
-    return await withRetry(() => serverClient.request<TData>(query, variables));
+    return await withRetry(() =>
+      serverClient.request<TData>(query, variables, requestHeaders),
+    );
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error("[serverFetch] failed:", error);
