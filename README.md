@@ -113,6 +113,21 @@ GraphQL API running on Cloudflare Workers with D1 database. Handles mutations at
 | `createSubscriber`     | Newsletter signup   | `src/components/home/Subscription/index.tsx`                                              |
 | `createSubmissionLink` | Submit article link | `src/components/home/Header/SubmitForm.tsx`, `src/components/shared/SubmitForm/index.tsx` |
 
+### Spam protection for public forms
+
+`createSubscriber` and `createSubmissionLink` are public, so they are guarded by `packages/api/src/spam-protection.ts`:
+
+1. **Honeypot** — both forms render a hidden `website` field. Submissions that fill it in get a fake success response and are not stored. Always on.
+2. **Rate limiting** — 5 requests per minute per client IP (`CF-Connecting-IP`) per form, via the [Workers Rate Limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) binding `FORM_RATE_LIMITER` in `packages/api/wrangler.jsonc`. Always on in deployed workers; needs no dashboard setup. Skipped when the binding or client IP is missing, and in e2e tests (`E2E_TEST`).
+3. **Cloudflare Turnstile** — optional, off unless configured. To turn it on, create a Turnstile widget (Managed mode) in the Cloudflare dashboard for `graphqlweekly.com` (and preview hostnames, if wanted), then:
+
+| Variable                    | Where                                                                                                                    | Purpose                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Web build env (GitHub Actions repository variable, passed to the build in `ci.yml`)                                      | Renders the Turnstile widget on both forms. Unset: no widget, no script.       |
+| `TURNSTILE_SECRET_KEY`      | API worker secret: `cd packages/api && bunx wrangler secret put TURNSTILE_SECRET_KEY` (add `--env preview` for previews) | API verifies tokens with siteverify. Unset: the API skips the Turnstile check. |
+
+Set the site key and deploy the website **before** setting the secret: once the secret is set, the API rejects submissions without a valid token. To turn Turnstile off again, delete the secret first, then unset the site key.
+
 ## CI/CD
 
 GitHub Actions runs lint, typecheck, and tests on every PR. On merge to `main`, all packages deploy to Cloudflare.

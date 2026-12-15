@@ -90,6 +90,8 @@ jobs:
         env:
           PUBLIC_API_URL: ${{ github.event_name == 'pull_request' && format('https://{0}-api.graphqlweekly.com/graphql', steps.url.outputs.branch-slug) || '' }}
           PUBLIC_AUTH_URL: ${{ github.event_name == 'pull_request' && 'https://preview-auth.graphqlweekly.com' || '' }}
+          # Optional Cloudflare Turnstile site key (repository variable). Empty disables Turnstile.
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
 
       - name: Check SEO basics (titles, canonicals, h1, alt text, JSON-LD)
         run: bun run check:seo
