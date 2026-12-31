@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/rubik";
 
 @theme {
   --radius-large: 8px;
@@ -20,7 +21,7 @@
   --color-white: #ffffff;
 
   --font-sans:
-    "Rubik", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Rubik Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --font-mono: Roboto Mono, Consolas, Menlo, Monaco, monospace;
 
