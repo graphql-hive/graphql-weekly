@@ -20,19 +20,32 @@ jobs:
 
       - run: bun turbo build --filter=@gqlweekly/web
 
+      # Downloads lychee directly: lycheeverse/lychee-action is not on the
+      # organization's list of allowed actions, so using it fails at startup.
+      - name: Install lychee
+        env:
+          LYCHEE_VERSION: 0.25.0
+          LYCHEE_SHA256: 740b9737c542a8fb3f78e1c56542b72963b510c7183c2af15730d6f050d6481f
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/lychee.tar.gz" \
+            "https://github.com/lycheeverse/lychee/releases/download/lychee-v$LYCHEE_VERSION/lychee-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$LYCHEE_SHA256  $RUNNER_TEMP/lychee.tar.gz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/lychee"
+          tar -xzf "$RUNNER_TEMP/lychee.tar.gz" -C "$RUNNER_TEMP/lychee"
+          dirname "$(find "$RUNNER_TEMP/lychee" -type f -name lychee)" >> "$GITHUB_PATH"
+
+      # Exit code 2 means dead links were found: report them without failing.
       - name: Check links in the built site
-        uses: lycheeverse/lychee-action@v2
-        with:
-          args: >-
-            --no-progress
-            --root-dir packages/web/.cloudflare/output/v1/workers/default/assets
-            --max-concurrency 16
-            --accept 200..=299,403,429
-            'packages/web/.cloudflare/output/v1/workers/default/assets/**/index.html'
-          format: markdown
-          output: lychee-report.md
-          jobSummary: true
-          fail: false
+        run: |
+          assets=packages/web/.cloudflare/output/v1/workers/default/assets
+          code=0
+          lychee --no-progress --root-dir "$PWD/$assets" --max-concurrency 16 \
+            --accept '200..=299,403,429' --format markdown --output lychee-report.md \
+            "$assets/**/index.html" || code=$?
+          if [ -f lychee-report.md ]; then
+            head -c 900000 lychee-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then exit "$code"; fi
 
       - uses: actions/upload-artifact@v7
         with:
