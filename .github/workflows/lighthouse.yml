@@ -21,9 +21,14 @@ jobs:
 
       - run: bun turbo build --filter=@gqlweekly/web
 
+      # Runs Lighthouse CI directly: treosh/lighthouse-ci-action is not on the
+      # organization's list of allowed actions, so using it fails at startup.
       # Scores and budgets are reported, not enforced (see lighthouserc.json).
-      - uses: treosh/lighthouse-ci-action@v13
+      - run: bunx @lhci/cli@0.18.0 autorun --config=./packages/web/lighthouserc.json
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
         with:
-          configPath: ./packages/web/lighthouserc.json
-          uploadArtifacts: true
-          temporaryPublicStorage: true
+          name: lighthouse-reports
+          path: .lighthouseci/
+          include-hidden-files: true
