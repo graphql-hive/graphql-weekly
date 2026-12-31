@@ -1,4 +1,6 @@
 ---
+import rubikLatin from "@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2?url";
+
 import {
   absoluteUrl,
   DEFAULT_IMAGE,
@@ -114,8 +116,11 @@ import "../index.css";
     />
 
     <link
-      href="https://fonts.googleapis.com/css?family=Rubik:400,500,700"
-      rel="stylesheet"
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={rubikLatin}
+      crossorigin
     />
 
     <link
