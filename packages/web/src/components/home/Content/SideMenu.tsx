@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "../../../lib/cn";
 import { Link } from "../../shared/Link";
-import { getTopicColor } from "../topicColors";
+import { getTopicColor, getTopicTextColor } from "../topicColors";
 
 interface Props {
   heading: string;
@@ -39,7 +39,11 @@ export const SideMenu = ({ heading, isExpanded, items }: Props) => {
                 href={e.href}
                 key={e.text + e.to}
                 onClick={e.onClick}
-                style={e.selected ? { color: topicColor } : undefined}
+                style={
+                  e.selected
+                    ? { color: getTopicTextColor(topicColor) }
+                    : undefined
+                }
                 to={e.to}
               >
                 {e.selected && (
