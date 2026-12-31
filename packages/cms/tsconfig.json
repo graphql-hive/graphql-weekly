@@ -15,6 +15,7 @@
     "scripts",
     ".astro/types.d.ts",
     "astro.config.mjs",
+    "cloudflare.config.ts",
     "codegen.ts",
     "graphql-codegen.ts",
     "playwright.config.ts",

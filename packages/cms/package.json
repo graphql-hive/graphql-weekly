@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build",
-    "preview": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "preview": "astro preview",
+    "deploy": "cf deploy --prebuilt --no-provision",
     "typecheck": "astro check",
     "codegen": "graphql-codegen --config graphql-codegen.ts",
     "lint": "eslint .",
@@ -29,12 +29,13 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
+    "cf": "1.1.0",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "vite": "8.4.2"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "14.4.11",
+    "@astrojs/cloudflare": "15.0.0",
     "@astrojs/react": "7.1.10",
     "@base-ui/react": "^1.9.0",
     "@dnd-kit/core": "6.3.1",

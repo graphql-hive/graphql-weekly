@@ -9,6 +9,7 @@ test-results
 .auth
 .localflare/
 .wrangler
+.cloudflare
 .turbo
 data-dump/
 .dev.vars
