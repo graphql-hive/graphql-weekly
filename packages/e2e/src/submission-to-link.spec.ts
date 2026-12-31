@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { CMS_URL, WEB_URL } from "./urls.ts";
+import { WEB_URL } from "./urls.ts";
+import { openLatestIssue } from "./util.ts";
 
 test.describe("Cross-App: Web to CMS", () => {
   test.use({ storageState: "src/.auth/user.json" });
@@ -50,14 +51,7 @@ test.describe("Cross-App: Web to CMS", () => {
     await dialog.getByRole("button", { name: /close/i }).click();
 
     // 2. Go to CMS and navigate to any issue to see submissions panel
-    await page.goto(`${CMS_URL}/`);
-    await expect(page.getByText(/\d+ issues/)).toBeVisible({ timeout: 15_000 });
-
-    const issueLink = page.locator('a[href^="/issue/"]').first();
-    await issueLink.click();
-    await expect(page.getByRole("button", { name: "Publish" })).toBeVisible({
-      timeout: 15_000,
-    });
+    await openLatestIssue(page);
 
     // 3. Open submissions panel and verify our submission is there
     const submissionsHeader = page.locator("text=Submissions").first();

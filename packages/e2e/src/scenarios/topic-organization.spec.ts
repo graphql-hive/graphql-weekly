@@ -1,17 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-import { CMS_URL } from "../urls.ts";
+import { openLatestIssue } from "../util.ts";
 
 test.describe("Topic Organization", () => {
   test.use({ storageState: "src/.auth/user.json" });
   test.beforeEach(async ({ page }) => {
-    await page.goto(CMS_URL);
-    await expect(page.getByText(/\d+ issues/)).toBeVisible({ timeout: 15_000 });
-
-    await page.locator('a[href^="/issue/"]').first().click();
-    await expect(page.getByRole("button", { name: "Publish" })).toBeVisible({
-      timeout: 15_000,
-    });
+    await openLatestIssue(page);
   });
 
   test("create topic and verify it persists", async ({ page }) => {

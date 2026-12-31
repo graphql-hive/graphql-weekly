@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { CMS_URL, WEB_URL } from "../urls.ts";
-import { createFreshIssue, readGraphQLBody } from "../util";
+import { WEB_URL } from "../urls.ts";
+import { createFreshIssue, openLatestIssue, readGraphQLBody } from "../util";
 
 test.describe("Topic Autocomplete & New Features", () => {
   test.use({ storageState: "src/.auth/user.json" });
@@ -45,12 +45,7 @@ test.describe("Topic Autocomplete & New Features", () => {
   test("topic autocomplete filters suggestions as you type", async ({
     page,
   }) => {
-    await page.goto(CMS_URL);
-    await expect(page.getByText(/\d+ issues/)).toBeVisible({ timeout: 15_000 });
-    await page.locator('a[href^="/issue/"]').first().click();
-    await expect(page.getByRole("button", { name: "Publish" })).toBeVisible({
-      timeout: 15_000,
-    });
+    await openLatestIssue(page);
 
     const topicInput = page.getByPlaceholder("New topic name...");
     await topicInput.scrollIntoViewIfNeeded();
@@ -364,12 +359,7 @@ test.describe("Table of Contents", () => {
   test("ToC 'Add topic' button focuses topic input", async ({ page }) => {
     await page.setViewportSize({ height: 900, width: 1400 });
 
-    await page.goto(CMS_URL);
-    await expect(page.getByText(/\d+ issues/)).toBeVisible({ timeout: 15_000 });
-    await page.locator('a[href^="/issue/"]').first().click();
-    await expect(page.getByRole("button", { name: "Publish" })).toBeVisible({
-      timeout: 15_000,
-    });
+    await openLatestIssue(page);
 
     const toc = page.locator("aside nav");
     await expect(toc).toBeVisible();
@@ -386,12 +376,7 @@ test.describe("Table of Contents", () => {
   test("ToC is hidden on narrow viewports", async ({ page }) => {
     await page.setViewportSize({ height: 900, width: 1024 });
 
-    await page.goto(CMS_URL);
-    await expect(page.getByText(/\d+ issues/)).toBeVisible({ timeout: 15_000 });
-    await page.locator('a[href^="/issue/"]').first().click();
-    await expect(page.getByRole("button", { name: "Publish" })).toBeVisible({
-      timeout: 15_000,
-    });
+    await openLatestIssue(page);
 
     const aside = page.locator("aside nav");
     await expect(aside).not.toBeVisible();
@@ -419,11 +404,14 @@ test.describe("Textarea Auto-resize", () => {
     const card = ourLink.locator("xpath=ancestor::*[@role='button']");
     const descInput = card.locator('[aria-label="Link description"]');
 
-    // Get initial height (wait for the card to render; boundingBox() doesn't wait)
-    await expect(descInput).toBeVisible();
-    const initialBox = await descInput.boundingBox();
-    expect(initialBox).toBeTruthy();
-    const initialHeight = initialBox!.height;
+    // Get initial height. Retry: the optimistic card is replaced by the saved
+    // one, and boundingBox() returns null if it runs during the swap.
+    let initialHeight = 0;
+    await expect(async () => {
+      const box = await descInput.boundingBox();
+      expect(box).toBeTruthy();
+      initialHeight = box!.height;
+    }).toPass({ timeout: 10_000 });
 
     // Type multi-line content
     await descInput.click();
@@ -445,12 +433,7 @@ test.describe("Add Button Empty State", () => {
   test("clicking Add link with empty input focuses the input", async ({
     page,
   }) => {
-    await page.goto(CMS_URL);
-    await expect(page.getByText(/\d+ issues/)).toBeVisible({ timeout: 15_000 });
-    await page.locator('a[href^="/issue/"]').first().click();
-    await expect(page.getByRole("button", { name: "Publish" })).toBeVisible({
-      timeout: 15_000,
-    });
+    await openLatestIssue(page);
 
     const linkInput = page.getByPlaceholder("Paste URL to add link...");
     const addBtn = page.getByRole("button", { exact: true, name: "Add" });
@@ -466,12 +449,7 @@ test.describe("Add Button Empty State", () => {
   test("clicking Add Topic with empty input focuses the input", async ({
     page,
   }) => {
-    await page.goto(CMS_URL);
-    await expect(page.getByText(/\d+ issues/)).toBeVisible({ timeout: 15_000 });
-    await page.locator('a[href^="/issue/"]').first().click();
-    await expect(page.getByRole("button", { name: "Publish" })).toBeVisible({
-      timeout: 15_000,
-    });
+    await openLatestIssue(page);
 
     const topicInput = page.getByPlaceholder("New topic name...");
     const addTopicBtn = page
