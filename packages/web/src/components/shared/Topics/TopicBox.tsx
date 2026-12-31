@@ -1,6 +1,7 @@
 import type React from "react";
 
 import { cn } from "../../../lib/cn";
+import { getTopicTextColor } from "../../home/topicColors";
 import { HLine } from "../Input/HLine";
 import { Link } from "../Link";
 
@@ -30,6 +31,7 @@ export function TopicBox({
   topicColor,
   topicTitle,
 }: TopicBoxProps) {
+  const topicTextColor = topicColor && getTopicTextColor(topicColor);
   const IssueTag = isIssueTagHeading ? "h1" : "div";
   return (
     <>
@@ -41,7 +43,7 @@ export function TopicBox({
           >
             Issue {issueNumber}
             {issueDate && (
-              <span className="opacity-66 ml-1 before:content-[' ']">
+              <span className="ml-1 font-normal before:content-[' ']">
                 {issueDate}
               </span>
             )}
@@ -60,7 +62,7 @@ export function TopicBox({
         style={
           topicColor
             ? ({
-                "--topic-color": topicColor,
+                "--topic-color": topicTextColor,
                 borderLeftColor: topicColor,
               } as React.CSSProperties)
             : undefined
@@ -70,7 +72,7 @@ export function TopicBox({
           <h2
             className="mb-6 md:mb-8 font-medium leading-none text-lg uppercase"
             style={{
-              color: topicColor,
+              color: topicTextColor,
               marginTop: issueNumber ? "16px" : "0",
             }}
           >
