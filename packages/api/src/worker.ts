@@ -136,7 +136,10 @@ export default {
         headers: request.headers,
         method: request.method,
       })
-      const response = await fetch(proxyRequest)
+      // Previews are copies of the real sites: keep them out of search engines.
+      const response = withHeaders(await fetch(proxyRequest), {
+        'X-Robots-Tag': 'noindex, nofollow',
+      })
       return addCorsHeaders(response, corsOrigin)
     }
 
