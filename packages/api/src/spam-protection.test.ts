@@ -1,4 +1,5 @@
-import { env, exports } from 'cloudflare:workers'
+import { createExecutionContext, waitOnExecutionContext } from 'cloudflare:test'
+import { env } from 'cloudflare:workers'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { GraphQLContext } from './worker'
@@ -8,6 +9,11 @@ import {
   isSilentlyDroppedSubmission,
   TURNSTILE_SITEVERIFY_URL,
 } from './spam-protection'
+import worker from './worker'
+
+// vitest.config.ts sets E2E_TEST for every test (for better-auth sign-up), but
+// that flag turns rate limiting off. Unset it to test production behaviour.
+const productionEnv = { ...env, E2E_TEST: undefined }
 
 type Ctx = Parameters<typeof isSilentlyDroppedSubmission>[0]
 
@@ -25,7 +31,7 @@ function makeCtx({
   return {
     db: createDb(env.graphqlweekly),
     env: {
-      ...env,
+      ...productionEnv,
       FORM_RATE_LIMITER: undefined,
       TURNSTILE_SECRET_KEY: undefined,
       ...envOverrides,
@@ -217,11 +223,18 @@ async function graphql(
   body: Record<string, unknown>,
   headers: Record<string, string> = {},
 ) {
-  const response = await exports.default.fetch('http://localhost/graphql', {
-    body: JSON.stringify(body),
-    headers: { 'Content-Type': 'application/json', ...headers },
-    method: 'POST',
-  })
+  const ctx = createExecutionContext()
+  const response = await worker.fetch(
+    new Request('http://localhost/graphql', {
+      body: JSON.stringify(body),
+      headers: { 'Content-Type': 'application/json', ...headers },
+      method: 'POST',
+    }),
+    // No Mailchimp key: these tests must never reach Mailchimp.
+    { ...productionEnv, MAILCHIMP_API_KEY: undefined },
+    ctx,
+  )
+  await waitOnExecutionContext(ctx)
   return {
     json: (await response.json()) as {
       data?: Record<string, null | Record<string, unknown>>
