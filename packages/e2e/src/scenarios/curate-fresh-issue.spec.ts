@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { CMS_URL } from "../urls.ts";
-import { readGraphQLBody } from "../util.ts";
+import { openLatestIssue, readGraphQLBody } from "../util.ts";
 
 test.describe("Curate Fresh Issue", () => {
   test.use({ storageState: "src/.auth/user.json" });
@@ -168,14 +168,7 @@ test.describe("Curate Fresh Issue", () => {
   });
 
   test("can draft email for an issue", async ({ page }) => {
-    await page.goto(CMS_URL);
-    await expect(page.getByText(/\d+ issues/)).toBeVisible();
-
-    // Navigate to the first issue
-    await page.locator('a[href^="/issue/"]').first().click();
-    await expect(page.getByRole("button", { name: "Publish" })).toBeVisible({
-      timeout: 15_000,
-    });
+    await openLatestIssue(page);
 
     // Click "Draft Email" and wait for publishEmailDraft mutation response
     const draftEmailBtn = page.getByRole("button", { name: "Draft Email" });
@@ -196,13 +189,7 @@ test.describe("Curate Fresh Issue", () => {
   test("can add multiple links", async ({ page }) => {
     const timestamp = Date.now();
 
-    await page.goto(CMS_URL);
-    await expect(page.getByText(/\d+ issues/)).toBeVisible();
-
-    await page.locator('a[href^="/issue/"]').first().click();
-    await expect(page.getByRole("button", { name: "Publish" })).toBeVisible({
-      timeout: 15_000,
-    });
+    await openLatestIssue(page);
 
     const unassignedSection = page.locator("section").filter({
       has: page.getByRole("heading", { name: "Unassigned" }),

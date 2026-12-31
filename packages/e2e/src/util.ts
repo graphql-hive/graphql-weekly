@@ -1,4 +1,9 @@
-import { expect, type Page, type Response } from "@playwright/test";
+import {
+  expect,
+  type Locator,
+  type Page,
+  type Response,
+} from "@playwright/test";
 
 import { CMS_URL } from "./urls.ts";
 
@@ -16,6 +21,30 @@ export async function readGraphQLBody<TData>(
   res: Response,
 ): Promise<GraphQLBody<TData> | null> {
   return (await res.json().catch(() => null)) as GraphQLBody<TData> | null;
+}
+
+/**
+ * Opens the CMS index and navigates to the most recent issue.
+ *
+ * A click that lands while the page is still hydrating can be lost, leaving
+ * the test on the index page, so the click is retried until the URL changes.
+ */
+export async function openLatestIssue(page: Page): Promise<void> {
+  await page.goto(CMS_URL);
+  await expect(page.getByText(/\d+ issues/)).toBeVisible({ timeout: 15_000 });
+  await clickIssueLink(page, page.locator('a[href^="/issue/"]').first());
+}
+
+/** Clicks an issue link on the CMS index until the issue page is open. */
+async function clickIssueLink(page: Page, link: Locator): Promise<void> {
+  const issueUrl = /\/issue\//;
+  await expect(async () => {
+    if (!issueUrl.test(page.url())) await link.click({ timeout: 2000 });
+    await page.waitForURL(issueUrl, { timeout: 3000, waitUntil: "commit" });
+  }).toPass({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Publish" })).toBeVisible({
+    timeout: 15_000,
+  });
 }
 
 /**
@@ -53,10 +82,7 @@ export async function createFreshIssue(page: Page): Promise<string> {
     expect(href).not.toContain("temp-");
   }).toPass({ timeout: 10_000 });
 
-  await newIssueLink.click();
-  await expect(page.getByRole("button", { name: "Publish" })).toBeVisible({
-    timeout: 15_000,
-  });
+  await clickIssueLink(page, newIssueLink);
 
   return issueNum;
 }
